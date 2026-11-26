@@ -1,10 +1,18 @@
+import miljø from '@common/miljø';
+import { Dokumentasjonsbehov } from '@common/typer/kontrakt/dokumentasjon';
 import { ESivilstand, ESøknadstype } from '@common/typer/kontrakt/generelle';
+import { LocaleType } from '@common/typer/localeType';
 import { OmBarnaDineSpørsmålId } from '@components/SøknadsSteg/OmBarnaDine/spørsmål';
 import { ESvar } from '@navikt/familie-form-elements';
-import { act, type RenderHookResult, renderHook } from '@testing-library/react';
+import { act, type RenderHookResult, renderHook, waitFor } from '@testing-library/react';
+import type { IDokumentasjon } from '@typer/dokumentasjon';
+import type { IMellomlagretBarnetrygd } from '@typer/mellomlager';
 import { type ISøknad, initialStateSøknad } from '@typer/søknad';
 import { TestProvidere } from '@utils/testing';
+import { HttpResponse, http } from 'msw';
 
+import { server } from '../../../mocks/node';
+import { urlMedBasePath } from '../../../mocks/utils';
 import { useAppContext } from './AppContext';
 
 const initialSøknad = initialStateSøknad();
@@ -85,6 +93,57 @@ describe('AppContext', () => {
             hookResult.result.current.sisteUtfylteStegIndex = 3;
             act(() => hookResult.result.current.avbrytOgSlettSøknad());
             expect(hookResult.result.current.sisteUtfylteStegIndex).toEqual(-1);
+        });
+    });
+
+    describe('brukMellomlagretVerdi', () => {
+        test('Skal fjerne ANNEN_DOKUMENTASJON fra en eldre mellomlagret søknad og beholde kjente dokumentasjonsbehov', async () => {
+            // En kjent post med innhold, så testen skiller filtrering fra nullstilling av dokumentasjonen.
+            const kjentDokumentasjon: IDokumentasjon[] = initialSøknad.dokumentasjon.map(dok =>
+                dok.dokumentasjonsbehov === Dokumentasjonsbehov.AVTALE_DELT_BOSTED
+                    ? {
+                          ...dok,
+                          gjelderForBarnId: ['barn-1'],
+                          harSendtInn: false,
+                          opplastedeVedlegg: [
+                              {
+                                  dokumentId: 'dokument-id',
+                                  navn: 'avtale.pdf',
+                                  størrelse: 1,
+                                  tidspunkt: '2026-01-15T12:00:00.000Z',
+                              },
+                          ],
+                      }
+                    : dok
+            );
+            const utgåttAnnenDokumentasjon: IDokumentasjon = {
+                dokumentasjonsbehov: 'ANNEN_DOKUMENTASJON' as Dokumentasjonsbehov,
+                gjelderForBarnId: [],
+                gjelderForSøker: false,
+                harSendtInn: false,
+                opplastedeVedlegg: [
+                    {
+                        dokumentId: 'utgatt-dokument-id',
+                        navn: 'utgatt.pdf',
+                        størrelse: 1,
+                        tidspunkt: '2026-01-13T12:00:00.000Z',
+                    },
+                ],
+            };
+            const mellomlagret: IMellomlagretBarnetrygd = {
+                søknad: { ...initialSøknad, dokumentasjon: [...kjentDokumentasjon, utgåttAnnenDokumentasjon] },
+                sisteUtfylteStegIndex: 2,
+                modellVersjon: miljø().modellVersjon,
+                locale: LocaleType.nb,
+                datoSistLagret: '2026-01-15T12:00:00.000Z',
+            };
+            server.use(http.get(urlMedBasePath('dokument/soknad/barnetrygd'), () => HttpResponse.json(mellomlagret)));
+            const { result } = renderHook(() => useAppContext(), { wrapper: TestProvidere });
+            await waitFor(() => expect(result.current.mellomlagretVerdi).toBeDefined());
+
+            act(() => result.current.brukMellomlagretVerdi());
+
+            expect(result.current.søknad.dokumentasjon).toEqual(kjentDokumentasjon);
         });
     });
 });

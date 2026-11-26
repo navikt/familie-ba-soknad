@@ -471,13 +471,6 @@ export const testdata5: TilKontraktTestData = {
                 harSendtInn: false,
                 opplastedeVedlegg: [],
             },
-            {
-                dokumentasjonsbehov: 'ANNEN_DOKUMENTASJON',
-                gjelderForBarnId: [],
-                gjelderForSøker: false,
-                harSendtInn: false,
-                opplastedeVedlegg: [],
-            },
         ],
         søker: {
             navn: 'Voksen Voksnessen',
@@ -1737,16 +1730,6 @@ export const testdata5: TilKontraktTestData = {
                     en: 'Mediation certificate',
                     nb: 'Meklingsattest',
                     nn: 'Meklingsattest',
-                },
-            },
-            {
-                dokumentasjonsbehov: 'ANNEN_DOKUMENTASJON',
-                harSendtInn: false,
-                opplastedeVedlegg: [],
-                dokumentasjonSpråkTittel: {
-                    en: 'Other documentation',
-                    nb: 'Annen dokumentasjon',
-                    nn: 'Anna dokumentasjon',
                 },
             },
         ],

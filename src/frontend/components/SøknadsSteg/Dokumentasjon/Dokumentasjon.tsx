@@ -1,5 +1,5 @@
 import { ESanitySteg, Typografi } from '@common/sanity';
-import { Dokumentasjonsbehov } from '@common/typer/kontrakt/dokumentasjon';
+import type { Dokumentasjonsbehov } from '@common/typer/kontrakt/dokumentasjon';
 import PictureScanningGuide from '@components/Felleskomponenter/PictureScanningGuide/PictureScanningGuide';
 import TekstBlock from '@components/Felleskomponenter/Sanity/TekstBlock';
 import Steg from '@components/Felleskomponenter/Steg/Steg';
@@ -65,14 +65,10 @@ const Dokumentasjon: FC = () => {
 
     const relevateDokumentasjoner = hentRelevateDokumentasjoner(søknad.dokumentasjon);
 
-    const relevateDokumentasjonerUtenAnnenDokumentasjon = relevateDokumentasjoner.filter(
-        dokumentasjon => dokumentasjon.dokumentasjonsbehov !== Dokumentasjonsbehov.ANNEN_DOKUMENTASJON
-    );
-
-    const brukerHarVedleggskrav = relevateDokumentasjonerUtenAnnenDokumentasjon.length > 0;
+    const brukerHarVedleggskrav = relevateDokumentasjoner.length > 0;
 
     const vedleggOppsummering = hentVedleggOppsummering(
-        relevateDokumentasjonerUtenAnnenDokumentasjon,
+        relevateDokumentasjoner,
         søknad,
         plainTekst,
         frittståendeOrdTekster

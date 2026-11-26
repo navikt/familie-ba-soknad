@@ -15,7 +15,6 @@ export type IDokumentasjonTekstinnhold = {
     vedleggskravTittel: LocaleRecordBlock;
     vedleggskrav: LocaleRecordBlock;
     ingenVedleggskravTittel: LocaleRecordBlock;
-    ingenVedleggskrav: LocaleRecordBlock;
     manglerDokumentasjonSpoersmaalTittel: LocaleRecordBlock;
     manglerDokumentasjonSpoersmaal: LocaleRecordBlock;
 } & {
@@ -69,7 +68,6 @@ export type IDokumentasjonTekstinnhold = {
 } & {
     // Vedlegg - titler
     [TittelSanityApiNavn.bekreftelsePaaAdopsjonTittel]: LocaleRecordBlock;
-    [TittelSanityApiNavn.annenDokumentasjon]: LocaleRecordBlock;
     [TittelSanityApiNavn.avtaleOmDeltBostedTittel]: LocaleRecordBlock;
     [TittelSanityApiNavn.bekreftelseFraBarnevernetTittel]: LocaleRecordBlock;
     [TittelSanityApiNavn.bekreftelsePaaAtBarnBorSammenMedDegTittel]: LocaleRecordBlock;
@@ -90,5 +88,4 @@ export type IDokumentasjonTekstinnhold = {
     [BeskrivelseSanityApiNavn.bekreftelseFraBarnevernetBarnetrygd]: LocaleRecordBlock;
     [BeskrivelseSanityApiNavn.bekreftelseFraBarnevernetBeredskapshjemBarnetrygd]: LocaleRecordBlock;
     [BeskrivelseSanityApiNavn.lastOppSenereISoknad]: LocaleRecordBlock;
-    [BeskrivelseSanityApiNavn.annenDokumentasjonBeskrivelse]: LocaleRecordBlock;
 };

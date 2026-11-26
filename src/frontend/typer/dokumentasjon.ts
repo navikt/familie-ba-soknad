@@ -25,7 +25,6 @@ export enum EFiltyper {
 
 export enum TittelSanityApiNavn {
     bekreftelsePaaAdopsjonTittel = 'bekreftelsePaaAdopsjonTittel',
-    annenDokumentasjon = 'annenDokumentasjon',
     avtaleOmDeltBostedTittel = 'avtaleOmDeltBostedTittel',
     bekreftelseFraBarnevernetTittel = 'bekreftelseFraBarnevernetTittel',
     bekreftelsePaaAtBarnBorSammenMedDegTittel = 'bekreftelsePaaAtBarnBorSammenMedDegTittel',
@@ -41,8 +40,6 @@ export const dokumentasjonsbehovTilTittelSanityApiNavn = (dokumentasjonsbehov: D
     switch (dokumentasjonsbehov) {
         case Dokumentasjonsbehov.ADOPSJON_DATO:
             return TittelSanityApiNavn.bekreftelsePaaAdopsjonTittel;
-        case Dokumentasjonsbehov.ANNEN_DOKUMENTASJON:
-            return TittelSanityApiNavn.annenDokumentasjon;
         case Dokumentasjonsbehov.AVTALE_DELT_BOSTED:
             return TittelSanityApiNavn.avtaleOmDeltBostedTittel;
         case Dokumentasjonsbehov.BEKREFTELSE_FRA_BARNEVERN:
@@ -68,7 +65,6 @@ export enum BeskrivelseSanityApiNavn {
     bekreftelseFraBarnevernetBarnetrygd = 'bekreftelseFraBarnevernetBarnetrygd',
     bekreftelseFraBarnevernetBeredskapshjemBarnetrygd = 'bekreftelseFraBarnevernetBeredskapshjemBarnetrygd',
     lastOppSenereISoknad = 'lastOppSenereISoknad',
-    annenDokumentasjonBeskrivelse = 'annenDokumentasjonBeskrivelse',
 }
 
 export const dokumentasjonsbehovTilBeskrivelseSanityApiNavn = (
@@ -77,8 +73,6 @@ export const dokumentasjonsbehovTilBeskrivelseSanityApiNavn = (
     switch (dokumentasjonsbehov) {
         case Dokumentasjonsbehov.ADOPSJON_DATO:
             return BeskrivelseSanityApiNavn.bekreftelsePaaAdopsjonBarnetrygd;
-        case Dokumentasjonsbehov.ANNEN_DOKUMENTASJON:
-            return BeskrivelseSanityApiNavn.annenDokumentasjonBeskrivelse;
         case Dokumentasjonsbehov.AVTALE_DELT_BOSTED:
             return BeskrivelseSanityApiNavn.avtaleOmDeltBosted;
         case Dokumentasjonsbehov.BEKREFTELSE_FRA_BARNEVERN:

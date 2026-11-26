@@ -4,6 +4,7 @@ import { HttpResponse, http } from 'msw';
 import { Dokumentasjonsbehov } from '../../src/common/typer/kontrakt/dokumentasjon';
 import type { ISøknadKontrakt } from '../../src/common/typer/kontrakt/kontrakt';
 import type { IDokumentasjon, IVedlegg } from '../../src/frontend/typer/dokumentasjon';
+import type { IMellomlagretBarnetrygd } from '../../src/frontend/typer/mellomlager';
 import { expect, test } from '../fixtures';
 import type { Mellomlager } from '../mellomlager';
 import {
@@ -14,6 +15,7 @@ import {
     gåTilNesteSteg,
     gåTilSteg,
     lastOppFil,
+    MELLOMLAGRING_URL,
     PDF,
     Steg,
     svar,
@@ -25,12 +27,14 @@ const TIDSPUNKT_FOR_MONTERING = new Date('2026-01-15T12:00:00.000Z');
 const TIMER_46 = 46 * 60 * 60 * 1000;
 // Testfixtureen har ett barn uten EØS-tilknytning, så Oppsummering er steg 6.
 const OPPSUMMERING_STEGINDEKS = 6;
+// ANNEN_DOKUMENTASJON er fjernet fra Dokumentasjonsbehov, men kan fortsatt ligge i eldre mellomlagrede søknader.
+const UTGÅTT_ANNEN_DOKUMENTASJON = 'ANNEN_DOKUMENTASJON' as Dokumentasjonsbehov;
 
 type Dokumentasjonsendringer = Partial<
     Record<Dokumentasjonsbehov, Pick<IDokumentasjon, 'harSendtInn' | 'opplastedeVedlegg'>>
 >;
 
-function vedlegg(dokumentId: string, navn: string, tidspunkt = new Date().toISOString()): IVedlegg {
+function vedlegg(dokumentId: string, navn: string, tidspunkt: string): IVedlegg {
     return { dokumentId, navn, størrelse: 23, tidspunkt };
 }
 
@@ -48,6 +52,25 @@ function endreMellomlagretDokumentasjon(mellomlager: Mellomlager, endringer: Dok
     });
 }
 
+function leggTilUtgåttAnnenDokumentasjon(mellomlager: Mellomlager, opplastetVedlegg: IVedlegg) {
+    const lagret = mellomlager.lagret();
+    if (!lagret) {
+        throw new Error('Det finnes ingen mellomlagret søknad å endre');
+    }
+
+    const utgåttDokumentasjon: IDokumentasjon = {
+        dokumentasjonsbehov: UTGÅTT_ANNEN_DOKUMENTASJON,
+        gjelderForBarnId: [],
+        gjelderForSøker: false,
+        harSendtInn: false,
+        opplastedeVedlegg: [opplastetVedlegg],
+    };
+
+    mellomlager.endre({
+        søknad: { ...lagret.søknad, dokumentasjon: [...lagret.søknad.dokumentasjon, utgåttDokumentasjon] },
+    });
+}
+
 async function gåTilDokumentasjonMedSkriftligAvtale(page: Page) {
     await gåTilSteg(page, Steg.OmBarnet);
     await fyllUtOmBarnet(page);
@@ -58,19 +81,16 @@ async function gåTilDokumentasjonMedSkriftligAvtale(page: Page) {
     await forventSteg(page, Steg.Dokumentasjon);
 }
 
-async function klargjørLagretSøknad(
+async function klargjørLagretSøknadMedSkriftligAvtale(
     page: Page,
     mellomlager: Mellomlager,
-    endringer: Dokumentasjonsendringer,
-    medSkriftligAvtale = false
+    endringer?: Dokumentasjonsendringer
 ) {
-    if (medSkriftligAvtale) {
-        await gåTilDokumentasjonMedSkriftligAvtale(page);
-    } else {
-        await gåTilSteg(page, Steg.Dokumentasjon);
-    }
+    await gåTilDokumentasjonMedSkriftligAvtale(page);
     await expect.poll(() => mellomlager.lagret()?.sisteUtfylteStegIndex).toBe(OPPSUMMERING_STEGINDEKS);
-    endreMellomlagretDokumentasjon(mellomlager, endringer);
+    if (endringer) {
+        endreMellomlagretDokumentasjon(mellomlager, endringer);
+    }
 }
 
 async function fortsettLagretSøknad(page: Page) {
@@ -85,10 +105,10 @@ const dokumentasjonMedVedlegg = (søknad: ISøknadKontrakt, behov: Dokumentasjon
     søknad.dokumentasjon.find(dok => dok.dokumentasjonsbehov === behov);
 
 test.describe('Dokumentasjon', () => {
-    test('søknad uten dokumentasjonskrav har ingen frivillig opplasting og kan sendes', async ({ page }) => {
+    test('søknad uten dokumentasjonskrav har ingen opplasting og sendes uten dokumentasjon', async ({ page }) => {
         await gåTilSteg(page, Steg.Dokumentasjon);
 
-        await expect(page.getByRole('heading', { name: 'Annen dokumentasjon', exact: true })).toHaveCount(0);
+        await expect(page.getByRole('heading', { name: 'Du trenger ikke å laste opp noen vedlegg' })).toBeVisible();
         await expect(page.locator('input[type="file"]')).toHaveCount(0);
         await expect(
             page.getByText(/Slik tar du (et|eit) godt bilde|How to take a good picture of the document/)
@@ -98,148 +118,55 @@ test.describe('Dokumentasjon', () => {
         await page.getByRole('button', { name: 'Send søknad' }).click();
         const søknad: ISøknadKontrakt = (await innsending).postDataJSON();
 
-        expect(dokumentasjonMedVedlegg(søknad, Dokumentasjonsbehov.ANNEN_DOKUMENTASJON)).toMatchObject({
-            opplastedeVedlegg: [],
-        });
+        expect(søknad.dokumentasjon).toEqual([]);
     });
 
-    test('gjenopptatt søknad viser og sender tidligere frivillig vedlegg uten ny opplasting', async ({
+    test('gjenopptatt søknad med utgått ANNEN_DOKUMENTASJON fjerner posten og sender bare etterspurt dokumentasjon', async ({
         page,
         mellomlager,
     }) => {
-        const lagretVedlegg = vedlegg('syntetisk-annen-vedlegg', 'tidligere-vedlegg.pdf');
-        await klargjørLagretSøknad(page, mellomlager, {
-            [Dokumentasjonsbehov.ANNEN_DOKUMENTASJON]: { harSendtInn: true, opplastedeVedlegg: [lagretVedlegg] },
-        });
+        // Utløpt tidspunkt: uten filteret ville 46-timersryddingen listet fila i advarselen om utløpte vedlegg.
+        const utgåttVedlegg = vedlegg(
+            'syntetisk-annen-vedlegg',
+            'tidligere-vedlegg.pdf',
+            new Date(TIDSPUNKT_FOR_MONTERING.getTime() - TIMER_46 - 1).toISOString()
+        );
+        await klargjørLagretSøknadMedSkriftligAvtale(page, mellomlager);
+        leggTilUtgåttAnnenDokumentasjon(mellomlager, utgåttVedlegg);
 
+        await page.clock.setFixedTime(TIDSPUNKT_FOR_MONTERING);
+        const gjenopprettetSøknad = page.waitForResponse(
+            respons => respons.request().method() === 'GET' && new URL(respons.url()).pathname === MELLOMLAGRING_URL
+        );
         await fortsettLagretSøknad(page);
-
-        await expect(page.getByRole('heading', { name: 'Annen dokumentasjon', exact: true })).toBeVisible();
-        await expect(page.getByText(lagretVedlegg.navn, { exact: true })).toBeVisible();
-        await expect(page.locator('input[type="file"]')).toHaveCount(0);
+        const lagretVedGjenoppretting: IMellomlagretBarnetrygd = await (await gjenopprettetSøknad).json();
         expect(
-            mellomlager
-                .lagret()
-                ?.søknad.dokumentasjon.find(dok => dok.dokumentasjonsbehov === Dokumentasjonsbehov.ANNEN_DOKUMENTASJON)
-        ).toMatchObject({ harSendtInn: true, opplastedeVedlegg: [lagretVedlegg] });
-
-        const innsending = page.waitForRequest(erInnsending);
-        await page.getByRole('button', { name: 'Send søknad' }).click();
-        const søknad: ISøknadKontrakt = (await innsending).postDataJSON();
-
-        expect(dokumentasjonMedVedlegg(søknad, Dokumentasjonsbehov.ANNEN_DOKUMENTASJON)).toMatchObject({
-            harSendtInn: true,
-            opplastedeVedlegg: [
-                {
-                    dokumentId: lagretVedlegg.dokumentId,
-                    navn: lagretVedlegg.navn,
-                    tittel: Dokumentasjonsbehov.ANNEN_DOKUMENTASJON,
-                },
-            ],
-        });
-    });
-
-    test('sletting av siste lagrede frivillige vedlegg blir mellomlagret og sendes ikke', async ({
-        page,
-        mellomlager,
-    }) => {
-        const lagretVedlegg = vedlegg('syntetisk-slettet-annen-vedlegg', 'slett-meg.pdf');
-        await klargjørLagretSøknad(page, mellomlager, {
-            [Dokumentasjonsbehov.ANNEN_DOKUMENTASJON]: { harSendtInn: false, opplastedeVedlegg: [lagretVedlegg] },
-        });
-        await fortsettLagretSøknad(page);
-
-        await page.getByRole('button', { name: 'Slett filen' }).click();
-        await expect(page.getByText(lagretVedlegg.navn, { exact: true })).toBeHidden();
-        await expect(page.getByRole('heading', { name: 'Annen dokumentasjon', exact: true })).toHaveCount(0);
-        await expect
-            .poll(
-                () =>
-                    mellomlager
-                        .lagret()
-                        ?.søknad.dokumentasjon.find(
-                            dok => dok.dokumentasjonsbehov === Dokumentasjonsbehov.ANNEN_DOKUMENTASJON
-                        )?.opplastedeVedlegg
+            lagretVedGjenoppretting.søknad.dokumentasjon.some(
+                dok => dok.dokumentasjonsbehov === UTGÅTT_ANNEN_DOKUMENTASJON
             )
-            .toEqual([]);
+        ).toBe(true);
 
-        await fortsettLagretSøknad(page);
-        await expect(page.getByText(lagretVedlegg.navn, { exact: true })).toHaveCount(0);
-        await expect(page.getByRole('heading', { name: 'Annen dokumentasjon', exact: true })).toHaveCount(0);
-
-        const innsending = page.waitForRequest(erInnsending);
-        await page.getByRole('button', { name: 'Send søknad' }).click();
-        const søknad: ISøknadKontrakt = (await innsending).postDataJSON();
-        expect(dokumentasjonMedVedlegg(søknad, Dokumentasjonsbehov.ANNEN_DOKUMENTASJON)).toMatchObject({
-            opplastedeVedlegg: [],
-        });
-        expect(søknad.dokumentasjon.flatMap(dok => dok.opplastedeVedlegg).map(fil => fil.dokumentId)).not.toContain(
-            lagretVedlegg.dokumentId
-        );
-    });
-
-    test('gjenopptatt søknad med frivillige og etterspurte vedlegg beholder begge kategorier', async ({
-        page,
-        mellomlager,
-    }) => {
-        const frivilligVedlegg = vedlegg('syntetisk-blandet-annen', 'frivillig.pdf');
-        const etterspurtVedlegg = vedlegg('syntetisk-blandet-avtale', 'avtale.pdf');
-        await klargjørLagretSøknad(
-            page,
-            mellomlager,
-            {
-                [Dokumentasjonsbehov.ANNEN_DOKUMENTASJON]: {
-                    harSendtInn: false,
-                    opplastedeVedlegg: [frivilligVedlegg],
-                },
-                [Dokumentasjonsbehov.AVTALE_DELT_BOSTED]: {
-                    harSendtInn: false,
-                    opplastedeVedlegg: [etterspurtVedlegg],
-                },
-            },
-            true
-        );
-        await fortsettLagretSøknad(page);
-
-        await expect(page.getByText(frivilligVedlegg.navn, { exact: true })).toBeVisible();
-        await expect(page.getByText(etterspurtVedlegg.navn, { exact: true })).toBeVisible();
+        // Posten fantes i den mellomlagrede søknaden appen hentet, og skal være borte når appen har lagret på nytt.
+        await expect
+            .poll(() =>
+                mellomlager
+                    .lagret()
+                    ?.søknad.dokumentasjon.some(dok => dok.dokumentasjonsbehov === UTGÅTT_ANNEN_DOKUMENTASJON)
+            )
+            .toBe(false);
         await expect(page.locator('input[type="file"]')).toHaveCount(1);
+        await expect(page.getByText('Du må laste opp følgende filer på nytt:', { exact: true })).toHaveCount(0);
 
         const innsending = page.waitForRequest(erInnsending);
         await page.getByRole('button', { name: 'Send søknad' }).click();
         const søknad: ISøknadKontrakt = (await innsending).postDataJSON();
-        expect(dokumentasjonMedVedlegg(søknad, Dokumentasjonsbehov.ANNEN_DOKUMENTASJON)?.opplastedeVedlegg).toEqual([
-            {
-                dokumentId: frivilligVedlegg.dokumentId,
-                navn: frivilligVedlegg.navn,
-                tittel: Dokumentasjonsbehov.ANNEN_DOKUMENTASJON,
-            },
-        ]);
-        expect(dokumentasjonMedVedlegg(søknad, Dokumentasjonsbehov.AVTALE_DELT_BOSTED)?.opplastedeVedlegg).toEqual([
-            {
-                dokumentId: etterspurtVedlegg.dokumentId,
-                navn: etterspurtVedlegg.navn,
-                tittel: Dokumentasjonsbehov.AVTALE_DELT_BOSTED,
-            },
+
+        expect(søknad.dokumentasjon.map(dok => dok.dokumentasjonsbehov)).toEqual([
+            Dokumentasjonsbehov.AVTALE_DELT_BOSTED,
         ]);
     });
 
     test('fjerner vedlegg ved 46-timersgrensen når dokumentasjonssteget monteres', async ({ page, mellomlager }) => {
-        const vedleggFørGrensenAnnen = vedlegg(
-            'annen-før-grensen',
-            'annen-før-grensen.pdf',
-            new Date(TIDSPUNKT_FOR_MONTERING.getTime() - TIMER_46 + 1).toISOString()
-        );
-        const vedleggVedGrensenAnnen = vedlegg(
-            'annen-ved-grensen',
-            'annen-ved-grensen.pdf',
-            new Date(TIDSPUNKT_FOR_MONTERING.getTime() - TIMER_46).toISOString()
-        );
-        const vedleggEtterGrensenAnnen = vedlegg(
-            'annen-etter-grensen',
-            'annen-etter-grensen.pdf',
-            new Date(TIDSPUNKT_FOR_MONTERING.getTime() - TIMER_46 - 1).toISOString()
-        );
         const vedleggFørGrensenAvtale = vedlegg(
             'avtale-før-grensen',
             'avtale-før-grensen.pdf',
@@ -255,21 +182,12 @@ test.describe('Dokumentasjon', () => {
             'avtale-etter-grensen.pdf',
             new Date(TIDSPUNKT_FOR_MONTERING.getTime() - TIMER_46 - 1).toISOString()
         );
-        await klargjørLagretSøknad(
-            page,
-            mellomlager,
-            {
-                [Dokumentasjonsbehov.ANNEN_DOKUMENTASJON]: {
-                    harSendtInn: false,
-                    opplastedeVedlegg: [vedleggFørGrensenAnnen, vedleggVedGrensenAnnen, vedleggEtterGrensenAnnen],
-                },
-                [Dokumentasjonsbehov.AVTALE_DELT_BOSTED]: {
-                    harSendtInn: false,
-                    opplastedeVedlegg: [vedleggFørGrensenAvtale, vedleggVedGrensenAvtale, vedleggEtterGrensenAvtale],
-                },
+        await klargjørLagretSøknadMedSkriftligAvtale(page, mellomlager, {
+            [Dokumentasjonsbehov.AVTALE_DELT_BOSTED]: {
+                harSendtInn: false,
+                opplastedeVedlegg: [vedleggFørGrensenAvtale, vedleggVedGrensenAvtale, vedleggEtterGrensenAvtale],
             },
-            true
-        );
+        });
 
         await page.clock.setFixedTime(TIDSPUNKT_FOR_MONTERING);
         await fortsettLagretSøknad(page);
@@ -280,18 +198,12 @@ test.describe('Dokumentasjon', () => {
                 ?.søknad.dokumentasjon.find(dok => dok.dokumentasjonsbehov === behov)
                 ?.opplastedeVedlegg.map(fil => fil.dokumentId);
         await expect
-            .poll(() => vedleggIBehov(Dokumentasjonsbehov.ANNEN_DOKUMENTASJON))
-            .toEqual([vedleggFørGrensenAnnen.dokumentId]);
-        await expect
             .poll(() => vedleggIBehov(Dokumentasjonsbehov.AVTALE_DELT_BOSTED))
             .toEqual([vedleggFørGrensenAvtale.dokumentId]);
-        await expect(page.getByText(vedleggVedGrensenAnnen.navn, { exact: true })).toBeVisible();
-        await expect(page.getByText(vedleggEtterGrensenAnnen.navn, { exact: true })).toBeVisible();
         await expect(page.getByText(vedleggVedGrensenAvtale.navn, { exact: true })).toBeVisible();
         await expect(page.getByText(vedleggEtterGrensenAvtale.navn, { exact: true })).toBeVisible();
-        await expect(page.getByText(vedleggFørGrensenAnnen.navn, { exact: true })).toBeVisible();
         await expect(page.getByText(vedleggFørGrensenAvtale.navn, { exact: true })).toBeVisible();
-        await expect(page.getByRole('button', { name: 'Slett filen' })).toHaveCount(2);
+        await expect(page.getByRole('button', { name: 'Slett filen' })).toHaveCount(1);
         await expect(
             page.getByText(
                 'Det har gått for lang tid siden du startet på søknaden, og dokumentasjonen du har lastet opp tidligere er ikke lenger lagret hos oss.',
@@ -303,13 +215,6 @@ test.describe('Dokumentasjon', () => {
         const innsending = page.waitForRequest(erInnsending);
         await page.getByRole('button', { name: 'Send søknad' }).click();
         const søknad: ISøknadKontrakt = (await innsending).postDataJSON();
-        expect(dokumentasjonMedVedlegg(søknad, Dokumentasjonsbehov.ANNEN_DOKUMENTASJON)?.opplastedeVedlegg).toEqual([
-            {
-                dokumentId: vedleggFørGrensenAnnen.dokumentId,
-                navn: vedleggFørGrensenAnnen.navn,
-                tittel: Dokumentasjonsbehov.ANNEN_DOKUMENTASJON,
-            },
-        ]);
         expect(dokumentasjonMedVedlegg(søknad, Dokumentasjonsbehov.AVTALE_DELT_BOSTED)?.opplastedeVedlegg).toEqual([
             {
                 dokumentId: vedleggFørGrensenAvtale.dokumentId,
@@ -386,6 +291,7 @@ test.describe('Dokumentasjon', () => {
 
         await expect(page.getByRole('heading', { name: 'Vedlegg med feil (1)' })).toBeVisible();
         await expect(page.getByText('Filopplastingen mislyktes på grunn av en ukjent feil. Prøv igjen.')).toBeVisible();
+        await expect(page.getByRole('button', { name: 'Prøv å laste opp filen på nytt' })).toBeVisible();
         await expect(page.getByRole('heading', { name: 'Vedlegg (1)' })).toBeHidden();
     });
 });
