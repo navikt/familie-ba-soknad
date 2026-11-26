@@ -23,6 +23,4 @@ export interface IUtenlandsoppholdTekstinnhold {
     startdato: ISanitySpørsmålDokument;
     sluttdatoFremtid: ISanitySpørsmålDokument;
     oppsummeringstittel: LocaleRecordBlock;
-    adresseFortid: ISanitySpørsmålDokument;
-    adresseNaatid: ISanitySpørsmålDokument;
 }

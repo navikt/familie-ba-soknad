@@ -76,7 +76,6 @@ export interface IFrittståendeOrdTekstinnhold {
     i: LocaleRecordString;
     utenfor: LocaleRecordString;
     barn: LocaleRecordString;
-    navn: LocaleRecordString;
     utlandet: LocaleRecordString;
     norge: LocaleRecordString;
     utenlandsk: LocaleRecordString;

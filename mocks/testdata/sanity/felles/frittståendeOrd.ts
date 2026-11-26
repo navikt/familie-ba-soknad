@@ -10,7 +10,6 @@ export const frittståendeOrdTekstinnhold: IFrittståendeOrdTekstinnhold = {
     i: lagLocaleRecordString(),
     utenfor: lagLocaleRecordString(),
     barn: lagLocaleRecordString(),
-    navn: lagLocaleRecordString(),
     utlandet: lagLocaleRecordString(),
     norge: lagLocaleRecordString(),
     utenlandsk: lagLocaleRecordString(),

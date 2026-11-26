@@ -3,9 +3,11 @@ import { HttpResponse, http } from 'msw';
 
 import { BASE_PATH } from '../../src/common/miljø';
 import { modellMismatchMelding, modellVersjon, modellVersjonHeaderName } from '../../src/common/modellversjon';
+import type { ISanitySpørsmålDokument } from '../../src/common/sanity';
 import { ESøknadstype } from '../../src/common/typer/kontrakt/generelle';
 import type { ISøknadKontrakt } from '../../src/common/typer/kontrakt/kontrakt';
 import { expect, test } from '../fixtures';
+import { sanityHandlerMed } from '../sanity';
 import {
     BARN,
     erInnsending,
@@ -58,6 +60,27 @@ test.describe('Innsending', () => {
         await expect(page.getByText(/^En teknisk feil har oppstått ved innsendingen av søknaden/)).toBeVisible();
         await expect(page).toHaveURL(`${BASE_PATH}dokumentasjon`);
         expect(mellomlager.lagret()).toBeDefined();
+    });
+
+    test('skal vise feilmelding når søknaden ikke kan bygges fra tekstene', async ({ page, apiMock }) => {
+        // Siden viser bare bokmål, men søknaden bygges på alle språk ved innsending. Uten nynorsk kaster mappingen da.
+        apiMock.use(
+            sanityHandlerMed(dokumenter =>
+                dokumenter.map(dokument => {
+                    if (dokument.api_navn !== 'borPaaRegistrertAdresse') {
+                        return dokument;
+                    }
+                    const { nn: _nn, ...sporsmalUtenNynorsk } = (dokument as ISanitySpørsmålDokument).sporsmal;
+                    return { ...dokument, sporsmal: sporsmalUtenNynorsk };
+                })
+            )
+        );
+        await gåTilSteg(page, Steg.Dokumentasjon);
+
+        await page.getByRole('button', { name: 'Send søknad' }).click();
+
+        await expect(page.getByText(/^En teknisk feil har oppstått ved innsendingen av søknaden/)).toBeVisible();
+        await expect(page.getByRole('button', { name: 'Send søknad' })).toBeEnabled();
     });
 
     test('skal be søkeren starte på nytt når søknaden er laget med en utdatert modell', async ({ page, apiMock }) => {

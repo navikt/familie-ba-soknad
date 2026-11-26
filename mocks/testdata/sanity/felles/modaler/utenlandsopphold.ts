@@ -28,6 +28,4 @@ export const utenlandsoppholdTekstinnhold: IUtenlandsoppholdTekstinnhold = {
     startdato: lagSanitySpørsmålDokument(),
     sluttdatoFremtid: lagSanitySpørsmålDokument(),
     oppsummeringstittel: lagLocaleRecordBlock(),
-    adresseFortid: lagSanitySpørsmålDokument(),
-    adresseNaatid: lagSanitySpørsmålDokument(),
 };

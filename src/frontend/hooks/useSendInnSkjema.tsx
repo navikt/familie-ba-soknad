@@ -4,7 +4,7 @@ import type { ISøknadKontrakt } from '@common/typer/kontrakt/kontrakt';
 import { useAppContext } from '@context/AppContext';
 import { useSpråkContext } from '@context/SpråkContext';
 import { captureException } from '@nais/apm';
-import { RessursStatus } from '@navikt/familie-typer';
+import { byggFeiletRessurs, RessursStatus } from '@navikt/familie-typer';
 import { dataISøknadKontraktFormat } from '@utils/mappingTilKontrakt/søknad';
 import { sendInn } from '@utils/sendInnSkjema';
 import type { AxiosError } from 'axios';
@@ -65,6 +65,11 @@ export const useSendInnSkjema = (): {
 
             return [res.status === RessursStatus.SUKSESS, formatert];
         } catch (error) {
+            // Uten feilstatus laster «Send søknad» for alltid når mappingen kaster. Bare HENTER erstattes, så en feil
+            // etter at innsendingen gikk bra (f.eks. i sporingen) ikke viser «feilet» på en søknad som er sendt.
+            settInnsendingStatus(forrige =>
+                forrige.status === RessursStatus.HENTER ? byggFeiletRessurs('Søknaden feilet på innsending') : forrige
+            );
             throw new Error('Søknaden feilet på innsending', { cause: error });
         }
     };
