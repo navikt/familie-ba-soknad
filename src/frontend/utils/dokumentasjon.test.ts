@@ -1,10 +1,12 @@
 import { Dokumentasjonsbehov } from '@common/typer/kontrakt/dokumentasjon';
 import type { IDokumentasjon } from '@typer/dokumentasjon';
 
+import { mockTekstInnhold } from '../../../mocks/testdata/sanity/sanity';
 import {
     erDokumentasjonRelevant,
     fjernUkjenteDokumentasjonsbehov,
     genererInitiellDokumentasjon,
+    ingenVedleggTekstTilPdf,
 } from './dokumentasjon';
 
 describe('fjernUkjenteDokumentasjonsbehov', () => {
@@ -63,4 +65,25 @@ describe('erDokumentasjonRelevant', () => {
             expect(resultat).toBe(false);
         }
     );
+});
+
+describe('ingenVedleggTekstTilPdf', () => {
+    it('gir teksten for ingen vedlegg når den finnes i Sanity', () => {
+        const tekster = mockTekstInnhold();
+
+        const resultat = ingenVedleggTekstTilPdf(tekster);
+
+        expect(resultat).toEqual([tekster.DOKUMENTASJON.ingenVedlegg]);
+    });
+
+    it('gir ingen tekst når teksten mangler i Sanity', () => {
+        const tekster = {
+            ...mockTekstInnhold(),
+            DOKUMENTASJON: { ...mockTekstInnhold().DOKUMENTASJON, ingenVedlegg: undefined },
+        };
+
+        const resultat = ingenVedleggTekstTilPdf(tekster);
+
+        expect(resultat).toEqual([]);
+    });
 });

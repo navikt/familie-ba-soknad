@@ -14,6 +14,7 @@ export const dokumentasjonTekstinnhold: IDokumentasjonTekstinnhold = {
     vedleggskravTittel: lagLocaleRecordBlock(),
     vedleggskrav: lagLocaleRecordBlock(),
     ingenVedleggskravTittel: lagLocaleRecordBlock(),
+    ingenVedlegg: lagLocaleRecordBlock(),
     manglerDokumentasjonSpoersmaalTittel: lagLocaleRecordBlock(),
     manglerDokumentasjonSpoersmaal: lagLocaleRecordBlock(),
     // Bilde scanning guide
