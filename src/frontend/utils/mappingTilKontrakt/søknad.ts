@@ -13,7 +13,7 @@ import type { IBarnMedISøknad } from '@typer/barn';
 import type { ISøker } from '@typer/person';
 import type { ITekstinnhold } from '@typer/sanity/tekstInnhold';
 import type { ISøknad } from '@typer/søknad';
-import { erDokumentasjonRelevant, ingenVedleggTekstTilPdf } from '@utils/dokumentasjon';
+import { erDokumentasjonRelevant } from '@utils/dokumentasjon';
 import { sivilstandTilSanitySivilstandApiKey } from '@utils/språk';
 import { jaNeiSvarTilSpråkId } from '@utils/spørsmål';
 
@@ -135,7 +135,7 @@ export const dataISøknadKontraktFormat = (
                 tekster.DOKUMENTASJON.lastetOppAntall,
                 tekster.DOKUMENTASJON.vedleggXavY,
                 tekster.DOKUMENTASJON.listeOverVedlegg,
-                ...ingenVedleggTekstTilPdf(tekster),
+                tekster.DOKUMENTASJON.ingenVedlegg,
                 tekster.EØS_FOR_SØKER.eoesForSoekerTittel,
                 ...Object.values(ESvar).map(svar => jaNeiSvarTilSpråkId(svar, tekster.FELLES.frittståendeOrd)),
             ].reduce(

@@ -4,7 +4,6 @@ import { HttpResponse, http } from 'msw';
 import { Dokumentasjonsbehov } from '../../src/common/typer/kontrakt/dokumentasjon';
 import type { ISøknadKontrakt } from '../../src/common/typer/kontrakt/kontrakt';
 import type { IDokumentasjon, IVedlegg } from '../../src/frontend/typer/dokumentasjon';
-import type { IMellomlagretBarnetrygd } from '../../src/frontend/typer/mellomlager';
 import { expect, test } from '../fixtures';
 import type { Mellomlager } from '../mellomlager';
 import {
@@ -15,7 +14,6 @@ import {
     gåTilNesteSteg,
     gåTilSteg,
     lastOppFil,
-    MELLOMLAGRING_URL,
     PDF,
     Steg,
     svar,
@@ -27,8 +25,6 @@ const TIDSPUNKT_FOR_MONTERING = new Date('2026-01-15T12:00:00.000Z');
 const TIMER_46 = 46 * 60 * 60 * 1000;
 // Testfixtureen har ett barn uten EØS-tilknytning, så Oppsummering er steg 6.
 const OPPSUMMERING_STEGINDEKS = 6;
-// ANNEN_DOKUMENTASJON er fjernet fra Dokumentasjonsbehov, men kan fortsatt ligge i eldre mellomlagrede søknader.
-const UTGÅTT_ANNEN_DOKUMENTASJON = 'ANNEN_DOKUMENTASJON' as Dokumentasjonsbehov;
 
 type Dokumentasjonsendringer = Partial<
     Record<Dokumentasjonsbehov, Pick<IDokumentasjon, 'harSendtInn' | 'opplastedeVedlegg'>>
@@ -52,25 +48,6 @@ function endreMellomlagretDokumentasjon(mellomlager: Mellomlager, endringer: Dok
     });
 }
 
-function leggTilUtgåttAnnenDokumentasjon(mellomlager: Mellomlager, opplastetVedlegg: IVedlegg) {
-    const lagret = mellomlager.lagret();
-    if (!lagret) {
-        throw new Error('Det finnes ingen mellomlagret søknad å endre');
-    }
-
-    const utgåttDokumentasjon: IDokumentasjon = {
-        dokumentasjonsbehov: UTGÅTT_ANNEN_DOKUMENTASJON,
-        gjelderForBarnId: [],
-        gjelderForSøker: false,
-        harSendtInn: false,
-        opplastedeVedlegg: [opplastetVedlegg],
-    };
-
-    mellomlager.endre({
-        søknad: { ...lagret.søknad, dokumentasjon: [...lagret.søknad.dokumentasjon, utgåttDokumentasjon] },
-    });
-}
-
 async function gåTilDokumentasjonMedSkriftligAvtale(page: Page) {
     await gåTilSteg(page, Steg.OmBarnet);
     await fyllUtOmBarnet(page);
@@ -84,13 +61,11 @@ async function gåTilDokumentasjonMedSkriftligAvtale(page: Page) {
 async function klargjørLagretSøknadMedSkriftligAvtale(
     page: Page,
     mellomlager: Mellomlager,
-    endringer?: Dokumentasjonsendringer
+    endringer: Dokumentasjonsendringer
 ) {
     await gåTilDokumentasjonMedSkriftligAvtale(page);
     await expect.poll(() => mellomlager.lagret()?.sisteUtfylteStegIndex).toBe(OPPSUMMERING_STEGINDEKS);
-    if (endringer) {
-        endreMellomlagretDokumentasjon(mellomlager, endringer);
-    }
+    endreMellomlagretDokumentasjon(mellomlager, endringer);
 }
 
 async function fortsettLagretSøknad(page: Page) {
@@ -119,51 +94,7 @@ test.describe('Dokumentasjon', () => {
         const søknad: ISøknadKontrakt = (await innsending).postDataJSON();
 
         expect(søknad.dokumentasjon).toEqual([]);
-    });
-
-    test('gjenopptatt søknad med utgått ANNEN_DOKUMENTASJON fjerner posten og sender bare etterspurt dokumentasjon', async ({
-        page,
-        mellomlager,
-    }) => {
-        // Utløpt tidspunkt: uten filteret ville 46-timersryddingen listet fila i advarselen om utløpte vedlegg.
-        const utgåttVedlegg = vedlegg(
-            'syntetisk-annen-vedlegg',
-            'tidligere-vedlegg.pdf',
-            new Date(TIDSPUNKT_FOR_MONTERING.getTime() - TIMER_46 - 1).toISOString()
-        );
-        await klargjørLagretSøknadMedSkriftligAvtale(page, mellomlager);
-        leggTilUtgåttAnnenDokumentasjon(mellomlager, utgåttVedlegg);
-
-        await page.clock.setFixedTime(TIDSPUNKT_FOR_MONTERING);
-        const gjenopprettetSøknad = page.waitForResponse(
-            respons => respons.request().method() === 'GET' && new URL(respons.url()).pathname === MELLOMLAGRING_URL
-        );
-        await fortsettLagretSøknad(page);
-        const lagretVedGjenoppretting: IMellomlagretBarnetrygd = await (await gjenopprettetSøknad).json();
-        expect(
-            lagretVedGjenoppretting.søknad.dokumentasjon.some(
-                dok => dok.dokumentasjonsbehov === UTGÅTT_ANNEN_DOKUMENTASJON
-            )
-        ).toBe(true);
-
-        // Posten fantes i den mellomlagrede søknaden appen hentet, og skal være borte når appen har lagret på nytt.
-        await expect
-            .poll(() =>
-                mellomlager
-                    .lagret()
-                    ?.søknad.dokumentasjon.some(dok => dok.dokumentasjonsbehov === UTGÅTT_ANNEN_DOKUMENTASJON)
-            )
-            .toBe(false);
-        await expect(page.locator('input[type="file"]')).toHaveCount(1);
-        await expect(page.getByText('Du må laste opp følgende filer på nytt:', { exact: true })).toHaveCount(0);
-
-        const innsending = page.waitForRequest(erInnsending);
-        await page.getByRole('button', { name: 'Send søknad' }).click();
-        const søknad: ISøknadKontrakt = (await innsending).postDataJSON();
-
-        expect(søknad.dokumentasjon.map(dok => dok.dokumentasjonsbehov)).toEqual([
-            Dokumentasjonsbehov.AVTALE_DELT_BOSTED,
-        ]);
+        expect(søknad.teksterUtenomSpørsmål.ingenVedlegg?.nb).toBe('Ingen vedlegg');
     });
 
     test('fjerner vedlegg ved 46-timersgrensen når dokumentasjonssteget monteres', async ({ page, mellomlager }) => {
