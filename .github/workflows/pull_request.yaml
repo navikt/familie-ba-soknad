@@ -13,7 +13,7 @@ jobs:
     name: Pull request
     permissions:
       contents: read
-    uses: navikt/familie-baks-gha-workflows/.github/workflows/pull-request-pnpm.yaml@main # ratchet:exclude
+    uses: navikt/familie-baks-gha-workflows/.github/workflows/pull-request-pnpm.yaml@NAV-32183_sanity_robusthet # ratchet:exclude
     with:
       node-version: '26'
       playwright: true
