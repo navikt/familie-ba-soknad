@@ -81,8 +81,6 @@ const svarFraBarnet = (søknad: ISøknadKontrakt, spørsmål: string) => søknad
 const svarFraSøker = (søknad: ISøknadKontrakt, spørsmål: string) => søknad.søker.spørsmål[spørsmål]?.verdi.nb;
 const vedleggskrav = (søknad: ISøknadKontrakt) => søknad.dokumentasjon.map(dok => dok.dokumentasjonsbehov);
 
-const INGEN_VEDLEGGSKRAV = [Dokumentasjonsbehov.ANNEN_DOKUMENTASJON];
-
 const FORVENTNINGER: Record<Avvik, (søknad: ISøknadKontrakt) => void> = {
     [Avvik.DELT_BOSTED]: søknad => {
         expect(søknad.barn[0].andreForelder?.skriftligAvtaleOmDeltBosted?.verdi.nb).toBe('JA');
@@ -148,7 +146,7 @@ test.describe('Preutfylling i testmiljø', () => {
         expect(søknad.antallEøsSteg).toBe(0);
         expect(søknad.barn.map(barn => barn.ident.verdi.nb)).toEqual([BARN.ident]);
         expect(svarFraSøker(søknad, 'borPåRegistrertAdresse')).toBe('JA');
-        expect(vedleggskrav(søknad)).toEqual(INGEN_VEDLEGGSKRAV);
+        expect(vedleggskrav(søknad)).toEqual([]);
     });
 
     test('skal sende inn en søknad om utvidet barnetrygd uten vedleggskrav', async ({ page }) => {
@@ -159,7 +157,7 @@ test.describe('Preutfylling i testmiljø', () => {
         const søknad = await sendInnFraOppsummeringen(page);
         expect(søknad.søknadstype).toBe(ESøknadstype.UTVIDET);
         expect(svarFraSøker(søknad, 'harSamboerNå')).toBe('NEI');
-        expect(vedleggskrav(søknad)).toEqual(INGEN_VEDLEGGSKRAV);
+        expect(vedleggskrav(søknad)).toEqual([]);
     });
 
     test('skal sende inn en søknad der søkeren arbeider i et EØS-land', async ({ page }) => {

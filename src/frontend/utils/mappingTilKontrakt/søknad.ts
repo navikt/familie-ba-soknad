@@ -135,6 +135,7 @@ export const dataISøknadKontraktFormat = (
                 tekster.DOKUMENTASJON.lastetOppAntall,
                 tekster.DOKUMENTASJON.vedleggXavY,
                 tekster.DOKUMENTASJON.listeOverVedlegg,
+                tekster.DOKUMENTASJON.ingenVedlegg,
                 tekster.EØS_FOR_SØKER.eoesForSoekerTittel,
                 ...Object.values(ESvar).map(svar => jaNeiSvarTilSpråkId(svar, tekster.FELLES.frittståendeOrd)),
             ].reduce(
