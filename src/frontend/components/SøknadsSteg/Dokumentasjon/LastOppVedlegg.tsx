@@ -1,5 +1,5 @@
 import { type LocaleRecordBlock, Typografi } from '@common/sanity';
-import { Dokumentasjonsbehov } from '@common/typer/kontrakt/dokumentasjon';
+import type { Dokumentasjonsbehov } from '@common/typer/kontrakt/dokumentasjon';
 import TekstBlock from '@components/Felleskomponenter/Sanity/TekstBlock';
 import { useAppContext } from '@context/AppContext';
 import { Checkbox, FormSummary, VStack } from '@navikt/ds-react';
@@ -60,16 +60,8 @@ const LastOppVedlegg: FC<Props> = ({ dokumentasjon, oppdaterDokumentasjon }) => 
     );
 
     const dokumentasjonsbeskrivelse =
-        dokumentasjon.dokumentasjonsbehov === Dokumentasjonsbehov.ANNEN_DOKUMENTASJON
-            ? null
-            : (dokumentasjon.beskrivelseSanityApiNavn ??
-              dokumentasjonsbehovTilBeskrivelseSanityApiNavn(dokumentasjon.dokumentasjonsbehov));
-
-    const erAnnenDokumentasjon = dokumentasjon.dokumentasjonsbehov === Dokumentasjonsbehov.ANNEN_DOKUMENTASJON;
-
-    if (erAnnenDokumentasjon && dokumentasjon.opplastedeVedlegg.length === 0) {
-        return null;
-    }
+        dokumentasjon.beskrivelseSanityApiNavn ??
+        dokumentasjonsbehovTilBeskrivelseSanityApiNavn(dokumentasjon.dokumentasjonsbehov);
 
     return (
         <FormSummary>
@@ -87,25 +79,19 @@ const LastOppVedlegg: FC<Props> = ({ dokumentasjon, oppdaterDokumentasjon }) => 
                     </div>
                 )}
 
-                {dokumentasjon.dokumentasjonsbehov !== Dokumentasjonsbehov.ANNEN_DOKUMENTASJON && (
-                    <Checkbox
-                        aria-label={`${plainTekst(
-                            dokumentasjonTekster.sendtInnTidligere
-                        )} (${plainTekst(tittel, { barnetsNavn: barnasNavn })})`}
-                        checked={dokumentasjon.harSendtInn}
-                        onChange={settHarSendtInnTidligere}
-                    >
-                        {plainTekst(dokumentasjonTekster.sendtInnTidligere)}
-                    </Checkbox>
-                )}
+                <Checkbox
+                    aria-label={`${plainTekst(
+                        dokumentasjonTekster.sendtInnTidligere
+                    )} (${plainTekst(tittel, { barnetsNavn: barnasNavn })})`}
+                    checked={dokumentasjon.harSendtInn}
+                    onChange={settHarSendtInnTidligere}
+                >
+                    {plainTekst(dokumentasjonTekster.sendtInnTidligere)}
+                </Checkbox>
 
-                {(erAnnenDokumentasjon || !dokumentasjon.harSendtInn) && (
+                {!dokumentasjon.harSendtInn && (
                     <div>
-                        <Filopplaster
-                            dokumentasjon={dokumentasjon}
-                            oppdaterDokumentasjon={oppdaterDokumentasjon}
-                            tillatNyOpplasting={!erAnnenDokumentasjon}
-                        />
+                        <Filopplaster dokumentasjon={dokumentasjon} oppdaterDokumentasjon={oppdaterDokumentasjon} />
                     </div>
                 )}
             </VStack>

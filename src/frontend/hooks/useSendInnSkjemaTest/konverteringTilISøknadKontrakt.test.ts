@@ -5,6 +5,7 @@ import { renderHook } from '@testing-library/react';
 import { silenceConsoleErrors, spyOnUseApp, TestProvidereForSanity } from '@utils/testing';
 import { erGyldigISøknadKontrakt } from '@utils/typeguards';
 
+import { mockTekstInnhold } from '../../../../mocks/testdata/sanity/sanity';
 import { testdata1 } from './test-data/testdata1';
 import { testdata2 } from './test-data/testdata2';
 import { testdata3 } from './test-data/testdata3';
@@ -79,5 +80,17 @@ describe('test konvertering fra ISøknad til ISøknadKontrakt', () => {
 
         const [_, formatert]: [boolean, ISøknadKontrakt] = await result.current.sendInnSkjema();
         expect(erGyldigISøknadKontrakt(formatert)).toBeTruthy();
+    });
+
+    it('sender med teksten for ingen vedlegg til PDF-en', async () => {
+        spyOnUseApp(testdata1.input);
+        const ingenVedlegg = mockTekstInnhold().DOKUMENTASJON.ingenVedlegg.api_navn;
+        const { result } = renderHook(() => useSendInnSkjema(), {
+            wrapper: TestProvidereForSanity,
+        });
+
+        const [_, formatert]: [boolean, ISøknadKontrakt] = await result.current.sendInnSkjema();
+
+        expect(Object.keys(formatert.teksterUtenomSpørsmål)).toContain(ingenVedlegg);
     });
 });

@@ -14,7 +14,7 @@ export const dokumentasjonTekstinnhold: IDokumentasjonTekstinnhold = {
     vedleggskravTittel: lagLocaleRecordBlock(),
     vedleggskrav: lagLocaleRecordBlock(),
     ingenVedleggskravTittel: lagLocaleRecordBlock(),
-    ingenVedleggskrav: lagLocaleRecordBlock(),
+    ingenVedlegg: lagLocaleRecordBlock(),
     manglerDokumentasjonSpoersmaalTittel: lagLocaleRecordBlock(),
     manglerDokumentasjonSpoersmaal: lagLocaleRecordBlock(),
     // Bilde scanning guide
@@ -65,7 +65,6 @@ export const dokumentasjonTekstinnhold: IDokumentasjonTekstinnhold = {
     lasterOpp: lagLocaleRecordString(),
     // Vedlegg - titler
     [TittelSanityApiNavn.bekreftelsePaaAdopsjonTittel]: lagLocaleRecordBlock(),
-    [TittelSanityApiNavn.annenDokumentasjon]: lagLocaleRecordBlock(),
     [TittelSanityApiNavn.avtaleOmDeltBostedTittel]: lagLocaleRecordBlock(),
     [TittelSanityApiNavn.bekreftelseFraBarnevernetTittel]: lagLocaleRecordBlock(),
     [TittelSanityApiNavn.bekreftelsePaaAtBarnBorSammenMedDegTittel]: lagLocaleRecordBlock(),
@@ -86,5 +85,4 @@ export const dokumentasjonTekstinnhold: IDokumentasjonTekstinnhold = {
     [BeskrivelseSanityApiNavn.bekreftelseFraBarnevernetBeredskapshjemBarnetrygd]:
         lagLocaleRecordBlock('beredskapshjem-beskrivelse'),
     [BeskrivelseSanityApiNavn.lastOppSenereISoknad]: lagLocaleRecordBlock(),
-    [BeskrivelseSanityApiNavn.annenDokumentasjonBeskrivelse]: lagLocaleRecordBlock(),
 };
