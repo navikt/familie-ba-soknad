@@ -1,5 +1,4 @@
 import { Typografi } from '@common/sanity';
-import { Dokumentasjonsbehov } from '@common/typer/kontrakt/dokumentasjon';
 import { ESøknadstype } from '@common/typer/kontrakt/generelle';
 import { BlokkerTilbakeKnappModal } from '@components/Felleskomponenter/BlokkerTilbakeKnappModal/BlokkerTilbakeKnappModal';
 import TekstBlock from '@components/Felleskomponenter/Sanity/TekstBlock';
@@ -39,7 +38,6 @@ const Kvittering: FC = () => {
     const allNødvendigDokumentasjonErLastetOpp = useRef(
         !søknad.dokumentasjon.find(
             dokumentasjon =>
-                dokumentasjon.dokumentasjonsbehov !== Dokumentasjonsbehov.ANNEN_DOKUMENTASJON &&
                 erDokumentasjonRelevant(dokumentasjon) &&
                 !(dokumentasjon.harSendtInn || dokumentasjon.opplastedeVedlegg.length > 0)
         )

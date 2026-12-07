@@ -408,13 +408,6 @@ export const testdata4: TilKontraktTestData = {
                 harSendtInn: false,
                 opplastedeVedlegg: [],
             },
-            {
-                dokumentasjonsbehov: 'ANNEN_DOKUMENTASJON',
-                gjelderForBarnId: [],
-                gjelderForSøker: false,
-                harSendtInn: false,
-                opplastedeVedlegg: [],
-            },
         ],
         søker: {
             navn: 'Voksen Voksnessen',
@@ -1773,16 +1766,6 @@ export const testdata4: TilKontraktTestData = {
                     en: 'Documentation of separation date, divorce date or death certificate',
                     nb: 'Dokumentasjon på separasjon, skilsmisse eller dødsfall',
                     nn: 'Dokumentasjon på separasjon, skilsmisse eller dødsfall',
-                },
-            },
-            {
-                dokumentasjonsbehov: 'ANNEN_DOKUMENTASJON',
-                harSendtInn: false,
-                opplastedeVedlegg: [],
-                dokumentasjonSpråkTittel: {
-                    en: 'Other documentation',
-                    nb: 'Annen dokumentasjon',
-                    nn: 'Anna dokumentasjon',
                 },
             },
         ],
