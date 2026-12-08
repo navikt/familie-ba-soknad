@@ -1,9 +1,9 @@
 import { Typografi } from '@common/sanity';
-import ModalContent from '@components/Felleskomponenter/ModalContent';
+import DialogContent from '@components/Felleskomponenter/DialogContent';
 import TekstBlock from '@components/Felleskomponenter/Sanity/TekstBlock';
 import { useAppContext } from '@context/AppContext';
 import { useAppNavigationContext } from '@context/AppNavigationContext';
-import { Box, Button, Modal } from '@navikt/ds-react';
+import { Box, Button, Dialog } from '@navikt/ds-react';
 import type { IBlokkerTilbakeknappTekstinnhold } from '@typer/sanity/modaler/blokkerTilbakeknapp';
 
 export function BlokkerTilbakeKnappModal() {
@@ -18,23 +18,21 @@ export function BlokkerTilbakeKnappModal() {
     };
 
     return (
-        <Modal
-            onClose={() => settVisBlokkerTilbakeKnappModal(false)}
-            open={visBlokkerTilbakeKnappModal}
-            header={{
-                heading: plainTekst(tittel),
-                size: 'medium',
-            }}
-        >
-            <ModalContent>
-                <TekstBlock block={tekst} typografi={Typografi.BodyLong} />
-            </ModalContent>
-            <Modal.Footer>
-                <Button onClick={håndterAvbryt}>{plainTekst(avbryt)}</Button>
-                <Box marginBlock="space-12 space-0" as="span">
-                    <TekstBlock block={tilDittNav} typografi={Typografi.BodyShort} />
-                </Box>
-            </Modal.Footer>
-        </Modal>
+        <Dialog open={visBlokkerTilbakeKnappModal} onOpenChange={() => settVisBlokkerTilbakeKnappModal(false)}>
+            <Dialog.Popup closeOnOutsideClick={false}>
+                <Dialog.Header>
+                    <Dialog.Title>{plainTekst(tittel)}</Dialog.Title>
+                </Dialog.Header>
+                <DialogContent>
+                    <TekstBlock block={tekst} typografi={Typografi.BodyLong} />
+                </DialogContent>
+                <Dialog.Footer>
+                    <Box marginBlock="space-12 space-0" as="span">
+                        <TekstBlock block={tilDittNav} typografi={Typografi.BodyShort} />
+                    </Box>
+                    <Button onClick={håndterAvbryt}>{plainTekst(avbryt)}</Button>
+                </Dialog.Footer>
+            </Dialog.Popup>
+        </Dialog>
     );
 }
