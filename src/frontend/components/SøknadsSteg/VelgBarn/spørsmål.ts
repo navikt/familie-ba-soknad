@@ -8,3 +8,5 @@ export enum VelgBarnSpørsmålId {
     leggTilBarnFnr = 'legg-til-barn-fnr',
     leggTilBarnIkkeFåttFnr = 'legg-til-barn-ingen-fnr',
 }
+
+export const VelgBarnFeilmeldingId = 'velg-barn-feilmelding';

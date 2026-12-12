@@ -7,15 +7,23 @@ import type { IBarn } from '@typer/person';
 import { hentBostedSpråkId } from '@utils/språk';
 import { formaterFnr, uppercaseFørsteBokstav } from '@utils/visning';
 import type { FC } from 'react';
+import { VelgBarnFeilmeldingId } from '../spørsmål';
 
 interface IBarnekortProps {
     velgBarnCallback: (barn: IBarn, barnMedISøknad: boolean) => void;
     barn: IBarn;
     barnSomSkalVæreMed: IBarn[];
     fjernBarnCallback: (ident: string) => void;
+    visFeilmelding?: boolean;
 }
 
-const Barnekort: FC<IBarnekortProps> = ({ barn, velgBarnCallback, barnSomSkalVæreMed, fjernBarnCallback }) => {
+const Barnekort: FC<IBarnekortProps> = ({
+    barn,
+    velgBarnCallback,
+    barnSomSkalVæreMed,
+    fjernBarnCallback,
+    visFeilmelding,
+}) => {
     const { plainTekst, tekster } = useAppContext();
     const {
         søknad: { barnRegistrertManuelt },
@@ -73,6 +81,8 @@ const Barnekort: FC<IBarnekortProps> = ({ barn, velgBarnCallback, barnSomSkalVæ
                             checked={erMedISøknad}
                             aria-label={`${plainTekst(soekOmYtelseForBarnetSjekkboks)} ${barn.navn}`}
                             onChange={() => velgBarnCallback(barn, erMedISøknad)}
+                            error={visFeilmelding}
+                            aria-describedby={visFeilmelding ? VelgBarnFeilmeldingId : undefined}
                         >
                             <TekstBlock block={soekOmYtelseForBarnetSjekkboks} />
                         </Checkbox>
