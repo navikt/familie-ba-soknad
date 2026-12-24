@@ -8,7 +8,7 @@ import type { FC, ReactNode } from 'react';
 import styles from './SkjemaFeltInput.module.css';
 
 interface SkjemaFeltInputProps {
-    felt: Felt<any>;
+    felt: Felt<string>;
     visFeilmeldinger: boolean;
     label: ReactNode;
     description?: ReactNode;

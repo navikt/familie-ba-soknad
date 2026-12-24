@@ -1,5 +1,5 @@
+import type { ClientRequest } from 'node:http';
 import type { NextFunction, Request, RequestHandler, Response } from 'express';
-import type { ClientRequest } from 'http';
 import { createProxyMiddleware } from 'http-proxy-middleware';
 import { v4 as uuid } from 'uuid';
 

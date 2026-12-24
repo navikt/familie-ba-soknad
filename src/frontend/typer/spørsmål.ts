@@ -36,4 +36,4 @@ export interface ISøknadSpørsmål<T> {
     svar: T;
 }
 
-export type ISøknadSpørsmålMap = Record<string, ISøknadSpørsmål<any>>;
+export type ISøknadSpørsmålMap = Record<string, ISøknadSpørsmål<unknown>>;

@@ -16,7 +16,6 @@ export const barnetrygdSpørsmålDokument = (
         case PersonType.Omsorgsperson: {
             return tekster[ESanitySteg.EØS_FOR_BARN].ytelseFraAnnetLandOmsorgsperson;
         }
-        case PersonType.Søker:
         default:
             return tekster[ESanitySteg.OM_BARNET].faarEllerHarFaattYtelseFraAnnetLand;
     }

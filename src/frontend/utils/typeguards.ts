@@ -15,33 +15,32 @@ import type {
 import { type Alpha3Code, getAlpha3Codes } from 'i18n-iso-countries';
 
 const erGyldigIKontraktNåværendeSamboer = (input): input is IKontraktNåværendeSamboer =>
-    !!(input && input.navn && input.ident && input.fødselsdato && input.samboerFraDato);
+    !!(input?.navn && input.ident && input.fødselsdato && input.samboerFraDato);
 
 const erGyldigNåværendeSamboer = (
     harSamboerNå: ISøknadsfelt<string>,
     nåværendeSamboer: ISøknadsfelt<IKontraktNåværendeSamboer> | null
 ): boolean => {
-    if (harSamboerNå.verdi['nb'] === 'NEI') {
+    if (harSamboerNå.verdi.nb === 'NEI') {
         return true;
     }
 
     return !!(
-        harSamboerNå.verdi['nb'] === 'JA' &&
+        harSamboerNå.verdi.nb === 'JA' &&
         nåværendeSamboer &&
         nåværendeSamboer.verdi &&
-        erGyldigIKontraktNåværendeSamboer(nåværendeSamboer.verdi['nb'])
+        erGyldigIKontraktNåværendeSamboer(nåværendeSamboer.verdi.nb)
     );
 };
 
 const erGyldigIKontraktTidligereSamboer = (input): input is IKontraktTidligereSamboer =>
-    !!(input && input.samboerTilDato && erGyldigIKontraktNåværendeSamboer(input));
+    !!(input?.samboerTilDato && erGyldigIKontraktNåværendeSamboer(input));
 
 const erGyldigTidligereSamboere = (input: ISøknadKontraktSøker): boolean =>
-    input &&
-    input.tidligereSamboere &&
+    input?.tidligereSamboere &&
     Array.isArray(input.tidligereSamboere) &&
     input.tidligereSamboere
-        .map(tidligereSamboerSøknadsfelt => erGyldigIKontraktTidligereSamboer(tidligereSamboerSøknadsfelt.verdi['nb']))
+        .map(tidligereSamboerSøknadsfelt => erGyldigIKontraktTidligereSamboer(tidligereSamboerSøknadsfelt.verdi.nb))
         .reduce((prev, curr) => !!(prev && curr), true);
 
 const erGyldigISøknadKontraktSøker = (input): input is ISøknadKontraktSøker =>

@@ -53,7 +53,7 @@ export const Utbetalingsperiode: FC<Props> = ({
 
     const frittståendeOrdTekster = tekster().FELLES.frittståendeOrd;
 
-    const barnetsNavn = barn && barn.navn;
+    const barnetsNavn = barn?.navn;
 
     return (
         <KomponentGruppe>

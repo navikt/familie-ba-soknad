@@ -2,9 +2,9 @@ import type { FlettefeltVerdier, LocaleRecordBlock, LocaleRecordString } from '.
 import type { ISODateString } from '../ISODateString.js';
 import type { LocaleType } from '../localeType.js';
 
-export type SpørsmålMap = Record<string, ISøknadsfelt<any>>;
+export type SpørsmålMap = Record<string, ISøknadsfelt<unknown>>;
 
-export type SpørsmålMapMedNullVerdier = Record<string, ISøknadsfelt<any> | null>;
+export type SpørsmålMapMedNullVerdier = Record<string, ISøknadsfelt<unknown> | null>;
 
 export const fjernNullVerdierFraSpørsmål = (spørsmål: SpørsmålMapMedNullVerdier): SpørsmålMap => {
     return Object.fromEntries(Object.entries(spørsmål).filter(([, value]) => value !== null)) as SpørsmålMap;

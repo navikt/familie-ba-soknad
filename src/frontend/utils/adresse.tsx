@@ -8,7 +8,7 @@ import type { ISøker } from '@typer/person';
 import { trimWhiteSpace } from './hjelpefunksjoner';
 import { uppercaseFørsteBokstav } from './visning';
 
-export const erNorskPostnummer = (verdi: string) => !!(verdi?.length === 4 && Number.parseInt(verdi));
+export const erNorskPostnummer = (verdi: string) => !!(verdi?.length === 4 && Number.parseInt(verdi, 10));
 
 export const hentAdressefelterSortert = (adresse: IAdresse): string[] => {
     return [
