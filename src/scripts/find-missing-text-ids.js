@@ -1,4 +1,4 @@
-import { exec } from 'child_process';
+import { exec } from 'node:child_process';
 
 import en from '../common/lang/en.json' with { type: 'json' };
 import nb from '../common/lang/nb.json' with { type: 'json' };

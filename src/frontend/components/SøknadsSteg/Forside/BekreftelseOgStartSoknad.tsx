@@ -28,7 +28,6 @@ const BekreftelseOgStartSoknad: FC = () => {
                 return 'success';
             case BekreftelseStatus.FEIL:
                 return 'danger';
-            case BekreftelseStatus.NORMAL:
             default:
                 return 'warning';
         }

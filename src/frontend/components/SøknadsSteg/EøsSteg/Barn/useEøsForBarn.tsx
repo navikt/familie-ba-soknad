@@ -156,7 +156,7 @@ export const useEøsForBarn = (
     });
 
     const omsorgspersonNavn = useInputFelt({
-        søknadsfelt: omsorgsperson && omsorgsperson.navn,
+        søknadsfelt: omsorgsperson?.navn ?? null,
         feilmelding: eøsForBarnTekster.hvaHeterOmsorgspersonen.feilmelding,
         skalVises: borMedOmsorgsperson.verdi === ESvar.JA,
         customValidering: (felt: FeltState<string>) => {
@@ -183,7 +183,7 @@ export const useEøsForBarn = (
     });
 
     const omsorgpersonSlektsforholdSpesifisering = useInputFelt({
-        søknadsfelt: omsorgsperson && omsorgsperson.slektsforholdSpesifisering,
+        søknadsfelt: omsorgsperson?.slektsforholdSpesifisering ?? null,
         feilmelding: eøsForBarnTekster.hvilkenRelasjonOmsorgsperson.feilmelding,
         skalVises: omsorgspersonSlektsforhold.verdi === Slektsforhold.ANNEN_RELASJON,
         customValidering: (felt: FeltState<string>) => {
@@ -203,7 +203,7 @@ export const useEøsForBarn = (
     });
 
     const omsorgspersonIdNummer = useInputFeltMedUkjent({
-        søknadsfelt: omsorgsperson && omsorgsperson.idNummer,
+        søknadsfelt: omsorgsperson?.idNummer ?? null,
         avhengighet: omsorgspersonIdNummerVetIkke,
         feilmelding: eøsForBarnTekster.idNummerOmsorgsperson.feilmelding,
         skalVises: borMedOmsorgsperson.verdi === ESvar.JA,
@@ -217,7 +217,7 @@ export const useEøsForBarn = (
     });
 
     const omsorgspersonAdresse = useInputFelt({
-        søknadsfelt: omsorgsperson && omsorgsperson.adresse,
+        søknadsfelt: omsorgsperson?.adresse ?? null,
         feilmelding: eøsForBarnTekster.hvorBorOmsorgsperson.feilmelding,
         skalVises: borMedOmsorgsperson.verdi === ESvar.JA,
         customValidering: felt => valideringAdresse(felt, plainTekst(forLangAdresseTekst)),
@@ -424,7 +424,7 @@ export const useEøsForBarn = (
     });
 
     const andreForelderAdresse = useInputFeltMedUkjent({
-        søknadsfelt: andreForelder && andreForelder[andreForelderDataKeySpørsmål.adresse],
+        søknadsfelt: andreForelder?.[andreForelderDataKeySpørsmål.adresse] ?? null,
         avhengighet: andreForelderAdresseVetIkke,
         feilmelding: eøsForBarnTekster.hvorBorAndreForelder.feilmelding,
         skalVises: !andreForelderErDød && !skalSkjuleAndreForelderFelt(gjeldendeBarn),
@@ -727,20 +727,8 @@ export const useEøsForBarn = (
         string
     >({
         felter: {
-            ...idNummerFelterForBarn.reduce(
-                (objekt, felt) => ({
-                    ...objekt,
-                    [felt.id]: felt,
-                }),
-                {}
-            ),
-            ...idNummerFelterForAndreForelder.reduce(
-                (objekt, felt) => ({
-                    ...objekt,
-                    [felt.id]: felt,
-                }),
-                {}
-            ),
+            ...Object.fromEntries(idNummerFelterForBarn.map(felt => [felt.id, felt])),
+            ...Object.fromEntries(idNummerFelterForAndreForelder.map(felt => [felt.id, felt])),
             andreForelderPensjonNorge,
             andreForelderPensjonsperioderNorge,
             andreForelderAndreUtbetalinger,

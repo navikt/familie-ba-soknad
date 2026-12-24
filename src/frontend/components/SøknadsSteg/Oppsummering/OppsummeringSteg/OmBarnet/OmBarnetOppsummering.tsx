@@ -188,28 +188,27 @@ const OmBarnetOppsummering: FC<Props> = ({ settFeilAnchors, barn, index }) => {
                     <AndreForelderOppsummering andreForelder={barn.andreForelder} barn={barn} />
                 </OppsummeringFelt>
             )}
-            <>
+
+            <OppsummeringFelt
+                tittel={
+                    <TekstBlock
+                        block={omBarnetTekster.borBarnFastSammenMedDeg.sporsmal}
+                        flettefelter={{ barnetsNavn: barn.navn }}
+                    />
+                }
+                søknadsvar={barn[barnDataKeySpørsmål.borFastMedSøker].svar}
+            />
+            {barn.andreForelder?.[andreForelderDataKeySpørsmål.skriftligAvtaleOmDeltBosted].svar && (
                 <OppsummeringFelt
                     tittel={
                         <TekstBlock
-                            block={omBarnetTekster.borBarnFastSammenMedDeg.sporsmal}
+                            block={omBarnetTekster.deltBosted.sporsmal}
                             flettefelter={{ barnetsNavn: barn.navn }}
                         />
                     }
-                    søknadsvar={barn[barnDataKeySpørsmål.borFastMedSøker].svar}
+                    søknadsvar={barn.andreForelder[andreForelderDataKeySpørsmål.skriftligAvtaleOmDeltBosted].svar}
                 />
-                {barn.andreForelder?.[andreForelderDataKeySpørsmål.skriftligAvtaleOmDeltBosted].svar && (
-                    <OppsummeringFelt
-                        tittel={
-                            <TekstBlock
-                                block={omBarnetTekster.deltBosted.sporsmal}
-                                flettefelter={{ barnetsNavn: barn.navn }}
-                            />
-                        }
-                        søknadsvar={barn.andreForelder[andreForelderDataKeySpørsmål.skriftligAvtaleOmDeltBosted].svar}
-                    />
-                )}
-            </>
+            )}
         </Oppsummeringsbolk>
     );
 };

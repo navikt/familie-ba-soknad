@@ -79,7 +79,7 @@ export function StegProvider(props: PropsWithChildren) {
         switch (route) {
             case RouteEnum.OmBarnet:
             case RouteEnum.EøsForBarn: {
-                const index = barnInkludertISøknaden.findIndex(barnISøknad => barn === barnISøknad);
+                const index = barn ? barnInkludertISøknaden.indexOf(barn) : -1;
                 return steg.findIndex(steg => steg.route === route) + Math.max(index, 0);
             }
             default:
@@ -93,13 +93,13 @@ export function StegProvider(props: PropsWithChildren) {
 
     const hentNesteSteg = (): ISteg => {
         const nåværendeSteg = hentSteg(location.pathname);
-        const nåværendeIndex = steg.findIndex(steg => steg === nåværendeSteg);
+        const nåværendeIndex = steg.indexOf(nåværendeSteg);
         return steg[Math.min(nåværendeIndex + 1, steg.length - 1)];
     };
 
     const hentForrigeSteg = (): ISteg => {
         const nåværendeSteg = hentSteg(location.pathname);
-        const nåværendeIndex = steg.findIndex(steg => steg === nåværendeSteg);
+        const nåværendeIndex = steg.indexOf(nåværendeSteg);
         return steg[Math.max(nåværendeIndex - 1, 0)];
     };
 
@@ -112,10 +112,7 @@ export function StegProvider(props: PropsWithChildren) {
     };
 
     const hentNåværendeStegIndex = (): number => {
-        return Math.max(
-            steg.findIndex(steg => steg === hentNåværendeSteg()),
-            0
-        );
+        return Math.max(steg.indexOf(hentNåværendeSteg()), 0);
     };
 
     const erPåKvitteringsside = () => hentNåværendeSteg().route === RouteEnum.Kvittering;

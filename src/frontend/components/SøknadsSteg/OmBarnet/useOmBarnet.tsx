@@ -344,9 +344,7 @@ export const useOmBarnet = (
         feltId: OmBarnetSpørsmålsId.andreForelderFødselsdatoUkjent,
         skalFeltetVises: avhengigheter => {
             return (
-                avhengigheter &&
-                avhengigheter.andreForelderFnrUkjent &&
-                avhengigheter.andreForelderFnrUkjent.erSynlig &&
+                avhengigheter?.andreForelderFnrUkjent?.erSynlig &&
                 avhengigheter.andreForelderFnrUkjent.verdi === ESvar.JA &&
                 avhengigheter.andreForelderKanIkkeGiOpplysninger.verdi === ESvar.NEI
             );
@@ -761,7 +759,8 @@ export const useOmBarnet = (
                 ...barn.adresse,
                 svar:
                     erIFosterhjemEllerBeredskapshjem ||
-                    (barn.borMedAndreForelder.svar === ESvar.JA && andreForelderKanIkkeGiOpplysninger.verdi == ESvar.JA)
+                    (barn.borMedAndreForelder.svar === ESvar.JA &&
+                        andreForelderKanIkkeGiOpplysninger.verdi === ESvar.JA)
                         ? barn.adresse.svar
                         : '',
             },

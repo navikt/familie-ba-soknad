@@ -33,7 +33,7 @@ const Oppsummering: FC = () => {
         // Gjør dette for syns skyld, men push scroller ikke vinduet
         navigate({ hash: elementId });
         const element = document.getElementById(elementId);
-        if (element && element.scrollIntoView) {
+        if (element?.scrollIntoView) {
             element.scrollIntoView();
         }
     };
@@ -68,18 +68,16 @@ const Oppsummering: FC = () => {
                     );
                 })}
 
-                <>
-                    {søkerHarEøsSteg && <EøsSøkerOppsummering settFeilAnchors={settFeilAnchors} />}
-                    {barnSomHarEøsSteg.map((barn, index) => {
-                        return (
-                            <EøsBarnOppsummering
-                                key={`om-barnet-eøs-${index}`}
-                                settFeilAnchors={settFeilAnchors}
-                                barn={barn}
-                            />
-                        );
-                    })}
-                </>
+                {søkerHarEøsSteg && <EøsSøkerOppsummering settFeilAnchors={settFeilAnchors} />}
+                {barnSomHarEøsSteg.map((barn, index) => {
+                    return (
+                        <EøsBarnOppsummering
+                            key={`om-barnet-eøs-${index}`}
+                            settFeilAnchors={settFeilAnchors}
+                            barn={barn}
+                        />
+                    );
+                })}
             </VStack>
         </Steg>
     );

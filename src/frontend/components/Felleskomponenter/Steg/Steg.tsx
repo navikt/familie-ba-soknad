@@ -135,7 +135,7 @@ const Steg: FC<ISteg> = ({ tittel, guide, skjema, gåVidereCallback, vedleggOpps
                     <div>
                         <Link
                             href={forrigeRoute.path}
-                            variant="action"
+                            data-color="accent"
                             onClick={event => {
                                 event.preventDefault();
                                 håndterTilbake();
@@ -194,7 +194,7 @@ const Steg: FC<ISteg> = ({ tittel, guide, skjema, gåVidereCallback, vedleggOpps
                             <Navigeringspanel
                                 onTilbakeCallback={håndterTilbake}
                                 onAvbrytCallback={håndterAvbryt}
-                                valideringErOk={skjema && skjema.valideringErOk}
+                                valideringErOk={skjema?.valideringErOk}
                             />
                         )}
                     </VStack>

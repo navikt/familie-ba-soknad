@@ -3,7 +3,7 @@ import { useAppContext } from '@context/AppContext';
 import { useEøsContext } from '@context/EøsContext';
 import { useStegContext } from '@context/StegContext';
 import type { ISteg } from '@typer/routes';
-import { type FormEvent, useEffect, useState } from 'react';
+import { type SubmitEvent, useEffect, useState } from 'react';
 import { useNavigate } from 'react-router';
 import { trackSøknadStartet } from '../../../umami';
 
@@ -14,7 +14,7 @@ export enum BekreftelseStatus {
 }
 
 export const useBekreftelseOgStartSoknad = (): {
-    onStartSøknad: (event: FormEvent) => void;
+    onStartSøknad: (event: SubmitEvent<HTMLFormElement>) => void;
     bekreftelseOnChange: () => void;
     bekreftelseStatus: BekreftelseStatus;
     fortsettPåSøknaden: () => void;
@@ -82,10 +82,10 @@ export const useBekreftelseOgStartSoknad = (): {
         avbrytOgSlettSøknad();
     };
 
-    const onStartSøknad = (event: FormEvent) => {
+    const onStartSøknad = (event: SubmitEvent<HTMLFormElement>) => {
         event.preventDefault();
 
-        if (bekreftelseStatus === BekreftelseStatus.BEKREFTET && søknadstype != undefined) {
+        if (bekreftelseStatus === BekreftelseStatus.BEKREFTET && søknadstype !== undefined) {
             settSøknadstypeFeil(false);
             settSøknad({
                 ...søknad,

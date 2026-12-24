@@ -99,55 +99,51 @@ export const dataISøknadKontraktFormat = (
             .filter(dok => erDokumentasjonRelevant(dok))
             .map(dok => dokumentasjonISøknadFormat(dok, tekster, tilRestLocaleRecord, søknad, plainTekst)),
         teksterUtenomSpørsmål: {
-            ...Object.values(ESivilstand).reduce(
-                (map, sivilstand) => ({
-                    ...map,
-                    [ESanitySivilstandApiKey[ESivilstand[sivilstand]]]: tilRestLocaleRecord(
-                        fellesTekster.frittståendeOrd[sivilstandTilSanitySivilstandApiKey(sivilstand)]
-                    ),
-                }),
-                {}
+            ...Object.fromEntries(
+                Object.values(ESivilstand).map(sivilstand => [
+                    ESanitySivilstandApiKey[ESivilstand[sivilstand]],
+                    tilRestLocaleRecord(fellesTekster.frittståendeOrd[sivilstandTilSanitySivilstandApiKey(sivilstand)]),
+                ])
             ),
-            ...[
-                tekster.OM_DEG.omDegTittel,
-                tekster.OM_DEG.soekerAdressesperre,
-                tekster.OM_DEG.ikkeRegistrertAdresse,
-                tekster.OM_DEG.skjermetAdresse,
-                tekster.DIN_LIVSSITUASJON.dinLivssituasjonTittel,
-                tekster.VELG_BARN.registrertMedAdressesperre,
-                tekster.VELG_BARN.velgBarnTittel,
-                tekster.VELG_BARN.registrertPaaAdressenDin,
-                tekster.VELG_BARN.ikkeRegistrertPaaAdressenDin,
-                tekster.OM_BARNA.omBarnaTittel,
-                tekster.OM_BARNET.opplystFosterbarn,
-                tekster.OM_BARNET.opplystBeredskapshjem,
-                tekster.OM_BARNET.opplystInstitusjon,
-                tekster.OM_BARNET.opplystBarnOppholdUtenforNorge,
-                tekster.OM_BARNET.opplystFaarHarFaattEllerSoektYtelse,
-                tekster.OM_BARNET.barnetsAndreForelder,
-                tekster.OM_BARNET.omBarnetTittel,
-                tekster.OM_BARNET.bosted,
-                tekster.EØS_FOR_BARN.eoesForBarnTittel,
-                tekster.FELLES.frittståendeOrd.soeker,
-                tekster.FELLES.frittståendeOrd.vedlegg,
-                tekster.FELLES.modaler.tidligereSamboere.søker.oppsummeringstittel,
-                tekster.DOKUMENTASJON.sendtInnTidligere,
-                tekster.DOKUMENTASJON.lastetOppAntall,
-                tekster.DOKUMENTASJON.vedleggXavY,
-                tekster.DOKUMENTASJON.listeOverVedlegg,
-                tekster.DOKUMENTASJON.ingenVedlegg,
-                tekster.EØS_FOR_SØKER.eoesForSoekerTittel,
-                ...Object.values(ESvar).map(svar => jaNeiSvarTilSpråkId(svar, tekster.FELLES.frittståendeOrd)),
-            ].reduce(
-                (map, sanityDok: LocaleRecordBlock | LocaleRecordString) => ({
-                    ...map,
-                    [sanityDok.api_navn]: tilRestLocaleRecord(sanityDok, {
+            ...Object.fromEntries(
+                [
+                    tekster.OM_DEG.omDegTittel,
+                    tekster.OM_DEG.soekerAdressesperre,
+                    tekster.OM_DEG.ikkeRegistrertAdresse,
+                    tekster.OM_DEG.skjermetAdresse,
+                    tekster.DIN_LIVSSITUASJON.dinLivssituasjonTittel,
+                    tekster.VELG_BARN.registrertMedAdressesperre,
+                    tekster.VELG_BARN.velgBarnTittel,
+                    tekster.VELG_BARN.registrertPaaAdressenDin,
+                    tekster.VELG_BARN.ikkeRegistrertPaaAdressenDin,
+                    tekster.OM_BARNA.omBarnaTittel,
+                    tekster.OM_BARNET.opplystFosterbarn,
+                    tekster.OM_BARNET.opplystBeredskapshjem,
+                    tekster.OM_BARNET.opplystInstitusjon,
+                    tekster.OM_BARNET.opplystBarnOppholdUtenforNorge,
+                    tekster.OM_BARNET.opplystFaarHarFaattEllerSoektYtelse,
+                    tekster.OM_BARNET.barnetsAndreForelder,
+                    tekster.OM_BARNET.omBarnetTittel,
+                    tekster.OM_BARNET.bosted,
+                    tekster.EØS_FOR_BARN.eoesForBarnTittel,
+                    tekster.FELLES.frittståendeOrd.soeker,
+                    tekster.FELLES.frittståendeOrd.vedlegg,
+                    tekster.FELLES.modaler.tidligereSamboere.søker.oppsummeringstittel,
+                    tekster.DOKUMENTASJON.sendtInnTidligere,
+                    tekster.DOKUMENTASJON.lastetOppAntall,
+                    tekster.DOKUMENTASJON.vedleggXavY,
+                    tekster.DOKUMENTASJON.listeOverVedlegg,
+                    tekster.DOKUMENTASJON.ingenVedlegg,
+                    tekster.EØS_FOR_SØKER.eoesForSoekerTittel,
+                    ...Object.values(ESvar).map(svar => jaNeiSvarTilSpråkId(svar, tekster.FELLES.frittståendeOrd)),
+                ].map((sanityDok: LocaleRecordBlock | LocaleRecordString) => [
+                    sanityDok.api_navn,
+                    tilRestLocaleRecord(sanityDok, {
                         barnetsNavn: '{navn}',
                         antall: '{antall}',
                         totalAntall: '{totalAntall}',
                     }),
-                }),
-                {}
+                ])
             ),
             'hattAnnenSamboerForSoektPeriode.sporsmal': tilRestLocaleRecord(
                 tekster.DIN_LIVSSITUASJON.hattAnnenSamboerForSoektPeriode.sporsmal
