@@ -98,3 +98,19 @@ export const hentTilDatoSpørsmål = (
         }
     }
 };
+
+export const hentTilDatoFeilmelding = (
+    årsak: EUtenlandsoppholdÅrsak | '',
+    tekster: IUtenlandsoppholdTekstinnhold
+): LocaleRecordBlock => {
+    switch (årsak) {
+        case EUtenlandsoppholdÅrsak.FLYTTET_PERMANENT_TIL_NORGE:
+            return tekster.flyttetTilNorgeDato.feilmelding;
+        case EUtenlandsoppholdÅrsak.HAR_OPPHOLDT_SEG_UTENFOR_NORGE:
+            return tekster.sluttdatoFortid.feilmelding;
+        case EUtenlandsoppholdÅrsak.OPPHOLDER_SEG_UTENFOR_NORGE:
+        default: {
+            return tekster.sluttdatoFremtid.feilmelding;
+        }
+    }
+};

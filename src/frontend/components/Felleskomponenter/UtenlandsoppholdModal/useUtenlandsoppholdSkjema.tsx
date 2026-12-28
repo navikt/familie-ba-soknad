@@ -20,7 +20,7 @@ import {
 import { useEffect } from 'react';
 
 import { UtenlandsoppholdSpørsmålId } from './spørsmål';
-import { hentFraDatoFeilmelding, hentLandFeilmelding } from './utenlandsoppholdSpråkUtils';
+import { hentFraDatoFeilmelding, hentLandFeilmelding, hentTilDatoFeilmelding } from './utenlandsoppholdSpråkUtils';
 
 export interface IUseUtenlandsoppholdSkjemaParams {
     personType: PersonType;
@@ -76,7 +76,7 @@ export const useUtenlandsoppholdSkjema = ({ personType }: IUseUtenlandsoppholdSk
         feltId: UtenlandsoppholdSpørsmålId.tilDatoUtenlandsopphold,
         initiellVerdi: '',
         vetIkkeCheckbox: oppholdslandTilDatoUkjent,
-        feilmelding: hentFraDatoFeilmelding(utenlandsoppholdÅrsak.verdi, teksterForPersontype),
+        feilmelding: hentTilDatoFeilmelding(utenlandsoppholdÅrsak.verdi, teksterForPersontype),
         skalFeltetVises:
             !!utenlandsoppholdÅrsak.verdi &&
             utenlandsoppholdÅrsak.verdi !== EUtenlandsoppholdÅrsak.FLYTTET_PERMANENT_FRA_NORGE,

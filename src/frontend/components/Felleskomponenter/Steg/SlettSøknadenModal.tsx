@@ -1,8 +1,6 @@
 import { useAppContext } from '@context/AppContext';
-import { Button, Heading, Modal } from '@navikt/ds-react';
+import { Button, Dialog } from '@navikt/ds-react';
 import type { FC } from 'react';
-
-import styles from './SlettSøknadenModal.module.css';
 
 interface ISlettSøkadenModalProps {
     open: boolean;
@@ -16,20 +14,20 @@ export const SlettSøknadenModal: FC<ISlettSøkadenModalProps> = ({ open, avbryt
     const startPåNyttTekster = tekster().FELLES.modaler.startPåNytt;
 
     return (
-        <Modal open={open} onClose={avbryt} aria-labelledby="modal-heading">
-            <Modal.Header>
-                <Heading className={styles.heading} level="1" size="medium" id="modal-heading">
-                    {plainTekst(startPåNyttTekster.startPaaNyttTittel)}
-                </Heading>
-            </Modal.Header>
-            <Modal.Footer>
-                <Button variant={'danger'} type="button" onClick={startPåNytt}>
-                    {plainTekst(startPåNyttTekster.startNySoeknadKnapp)}
-                </Button>
-                <Button variant={'secondary'} type="button" onClick={avbryt}>
-                    {plainTekst(startPåNyttTekster.startPaaNyttAvbryt)}
-                </Button>
-            </Modal.Footer>
-        </Modal>
+        <Dialog open={open} onOpenChange={avbryt}>
+            <Dialog.Popup closeOnOutsideClick={false} width="small">
+                <Dialog.Header>
+                    <Dialog.Title>{plainTekst(startPåNyttTekster.startPaaNyttTittel)}</Dialog.Title>
+                </Dialog.Header>
+                <Dialog.Footer>
+                    <Button variant={'secondary'} type="button" onClick={avbryt}>
+                        {plainTekst(startPåNyttTekster.startPaaNyttAvbryt)}
+                    </Button>
+                    <Button variant={'danger'} type="button" onClick={startPåNytt}>
+                        {plainTekst(startPåNyttTekster.startNySoeknadKnapp)}
+                    </Button>
+                </Dialog.Footer>
+            </Dialog.Popup>
+        </Dialog>
     );
 };

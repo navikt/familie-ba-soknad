@@ -2,10 +2,10 @@ import { ESanitySteg } from '@common/sanity';
 import TekstBlock from '@components/Felleskomponenter/Sanity/TekstBlock';
 import useModal from '@components/Felleskomponenter/SkjemaModal/useModal';
 import Steg from '@components/Felleskomponenter/Steg/Steg';
+import { VelgBarnFeilmeldingId } from '@components/SøknadsSteg/VelgBarn/spørsmål';
 import { useAppContext } from '@context/AppContext';
-import { FormSummary } from '@navikt/ds-react';
+import { ErrorMessage, FormSummary } from '@navikt/ds-react';
 import type { FC } from 'react';
-
 import Barnekort from './Barnekort/Barnekort';
 import LeggTilBarnModal from './LeggTilBarn/LeggTilBarnModal';
 import { NyttBarnKort } from './LeggTilBarn/NyttBarnKort';
@@ -60,8 +60,17 @@ const VelgBarn: FC = () => {
                                     velgBarnCallback={håndterVelgBarnToggle}
                                     barnSomSkalVæreMed={barnSomSkalVæreMed}
                                     fjernBarnCallback={fjernBarn}
+                                    visFeilmelding={
+                                        skjema.visFeilmeldinger &&
+                                        skjema.felter.barnMedISøknad.valideringsstatus === 'FEIL'
+                                    }
                                 />
                             ))}
+                            {skjema.visFeilmeldinger && skjema.felter.barnMedISøknad.valideringsstatus === 'FEIL' && (
+                                <ErrorMessage id={VelgBarnFeilmeldingId} showIcon>
+                                    {skjema.felter.barnMedISøknad.feilmelding}
+                                </ErrorMessage>
+                            )}
                         </FormSummary.Answers>
                     </FormSummary>
                 )}

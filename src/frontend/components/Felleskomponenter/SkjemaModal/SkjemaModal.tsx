@@ -1,7 +1,7 @@
 import type { FlettefeltVerdier, LocaleRecordBlock } from '@common/sanity';
-import ModalContent from '@components/Felleskomponenter/ModalContent';
+import DialogContent from '@components/Felleskomponenter/DialogContent';
 import { useAppContext } from '@context/AppContext';
-import { BodyShort, Button, Modal, VStack } from '@navikt/ds-react';
+import { BodyShort, Button, Dialog, VStack } from '@navikt/ds-react';
 import type { FC, ReactNode } from 'react';
 
 const SkjemaModal: FC<{
@@ -32,41 +32,38 @@ const SkjemaModal: FC<{
     const { plainTekst } = useAppContext();
 
     return (
-        <Modal
+        <Dialog
             open={erÅpen}
-            onClose={() => {
+            onOpenChange={() => {
                 lukkModal();
-                if (onAvbrytCallback) {
-                    onAvbrytCallback();
-                }
-            }}
-            width={'medium'}
-            portal={true}
-            header={{
-                heading: plainTekst(tittel, flettefelter),
-                size: 'medium',
+                onAvbrytCallback?.();
             }}
         >
-            <ModalContent>
-                <BodyShort spacing>{forklaring}</BodyShort>
-                <form id="skjema">
-                    <VStack gap="space-40">{children}</VStack>
-                </form>
-            </ModalContent>
-            <Modal.Footer>
-                <Button
-                    form="skjema"
-                    variant={valideringErOk() ? 'primary' : 'secondary'}
-                    loading={submitSpinner}
-                    onClick={event => {
-                        event.preventDefault();
-                        onSubmitCallback();
-                    }}
-                >
-                    {submitKnappTekst}
-                </Button>
-            </Modal.Footer>
-        </Modal>
+            <Dialog.Popup closeOnOutsideClick={false} width="medium">
+                <Dialog.Header>
+                    <Dialog.Title>{plainTekst(tittel, flettefelter)}</Dialog.Title>
+                </Dialog.Header>
+                <DialogContent>
+                    <BodyShort spacing>{forklaring}</BodyShort>
+                    <form id="skjema">
+                        <VStack gap="space-40">{children}</VStack>
+                    </form>
+                </DialogContent>
+                <Dialog.Footer>
+                    <Button
+                        form="skjema"
+                        variant={valideringErOk() ? 'primary' : 'secondary'}
+                        loading={submitSpinner}
+                        onClick={event => {
+                            event.preventDefault();
+                            onSubmitCallback();
+                        }}
+                    >
+                        {submitKnappTekst}
+                    </Button>
+                </Dialog.Footer>
+            </Dialog.Popup>
+        </Dialog>
     );
 };
 
