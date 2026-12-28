@@ -25,10 +25,14 @@ export const doProxy = (targetUrl: string): RequestHandler => {
         secure: true,
         on: {
             proxyReq: restream,
-            error: (err, _req, _res, proxyTargetUrl) => {
-                logger.error({ err, proxyTargetUrl }, 'Feil under proxy til apiet');
-            },
         },
+        plugins: [
+            proxyServer => {
+                proxyServer.on('error', (err, _req, _res, proxyTargetUrl) => {
+                    logger.error({ err, proxyTargetUrl }, 'Feil under proxy til apiet');
+                });
+            },
+        ],
     });
 };
 
