@@ -373,7 +373,7 @@ export const testdata2: TilKontraktTestData = {
                     landkode: 'AFG',
                 },
             ],
-            ident: '23058518298',
+            ident: '23458546096',
             sivilstand: {
                 type: 'GIFT',
             },
@@ -606,7 +606,7 @@ export const testdata2: TilKontraktTestData = {
                     },
                     ident: {
                         id: 'utvidet-nåværende-samboer-fnr',
-                        svar: '05039103410',
+                        svar: '05439146410',
                     },
                     fødselsdato: {
                         id: 'utvidet-nåværende-samboer-fødselsdato',
@@ -672,7 +672,7 @@ export const testdata2: TilKontraktTestData = {
             },
             ident: {
                 label: { en: 'Ident', nb: 'Ident', nn: 'Ident' },
-                verdi: { nb: '23058518298', nn: '23058518298', en: '23058518298' },
+                verdi: { nb: '23458546096', nn: '23458546096', en: '23458546096' },
             },
             sivilstand: {
                 label: { en: 'Marital status', nb: 'Sivilstatus', nn: 'Sivilstatus' },
@@ -1113,7 +1113,7 @@ export const testdata2: TilKontraktTestData = {
                                 nb: 'Fødselsnummer eller d-nummer',
                                 nn: 'Fødselsnummer eller d-nummer',
                             },
-                            verdi: { nb: '05039103410', nn: '05039103410', en: '05039103410' },
+                            verdi: { nb: '05439146410', nn: '05439146410', en: '05439146410' },
                         },
                         fødselsdato: {
                             label: { en: 'Date of birth', nb: 'Fødselsdato', nn: 'Fødselsdato' },
@@ -1147,7 +1147,7 @@ export const testdata2: TilKontraktTestData = {
                                 nb: 'Fødselsnummer eller d-nummer',
                                 nn: 'Fødselsnummer eller d-nummer',
                             },
-                            verdi: { nb: '05039103410', nn: '05039103410', en: '05039103410' },
+                            verdi: { nb: '05439146410', nn: '05439146410', en: '05439146410' },
                         },
                         fødselsdato: {
                             label: { en: 'Date of birth', nb: 'Fødselsdato', nn: 'Fødselsdato' },
@@ -1181,7 +1181,7 @@ export const testdata2: TilKontraktTestData = {
                                 nb: 'Fødselsnummer eller d-nummer',
                                 nn: 'Fødselsnummer eller d-nummer',
                             },
-                            verdi: { nb: '05039103410', nn: '05039103410', en: '05039103410' },
+                            verdi: { nb: '05439146410', nn: '05439146410', en: '05439146410' },
                         },
                         fødselsdato: {
                             label: { en: 'Date of birth', nb: 'Fødselsdato', nn: 'Fødselsdato' },

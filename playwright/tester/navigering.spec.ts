@@ -45,7 +45,7 @@ test.describe('Oppsummering', () => {
     test('skal vise svarene fra hvert steg', async ({ page }) => {
         await gåTilSteg(page, Steg.Oppsummering);
 
-        await expect(oppsummeringsbolk(page, '1. Om deg').getByText('230585 18298')).toBeVisible();
+        await expect(oppsummeringsbolk(page, '1. Om deg').getByText('234585 46096')).toBeVisible();
         await expect(oppsummeringsbolk(page, '3. Hvilke barn søker du for?').getByText(BARN.navn)).toBeVisible();
         await expect(oppsummeringsbolk(page, `5. Om ${BARN.navn}`).getByText(ANDRE_FORELDER.navn)).toBeVisible();
     });
