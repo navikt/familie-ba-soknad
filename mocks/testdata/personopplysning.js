@@ -1,5 +1,5 @@
 export const mockPersonOpplysning = {
-    ident: '23058518298',
+    ident: '23458546096',
     navn: 'Voksen Voksnessen',
     barn: [
         {

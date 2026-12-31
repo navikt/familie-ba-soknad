@@ -280,7 +280,7 @@ export const testdata1: TilKontraktTestData = {
                     landkode: 'AFG',
                 },
             ],
-            ident: '23058518298',
+            ident: '23458546096',
             sivilstand: {
                 type: 'GIFT',
             },
@@ -400,7 +400,7 @@ export const testdata1: TilKontraktTestData = {
             },
             ident: {
                 label: { en: 'Ident', nb: 'Ident', nn: 'Ident' },
-                verdi: { nb: '23058518298', nn: '23058518298', en: '23058518298' },
+                verdi: { nb: '23458546096', nn: '23458546096', en: '23458546096' },
             },
             sivilstand: {
                 label: { en: 'Marital status', nb: 'Sivilstatus', nn: 'Sivilstatus' },

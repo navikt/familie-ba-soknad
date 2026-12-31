@@ -31,7 +31,7 @@ const søknadPåForsiden = (søker: Partial<ISøker> = {}): ISøknad => {
         søker: {
             ...søknad.søker,
             navn: 'Voksen Voksnessen',
-            ident: '23058518298',
+            ident: '23458546096',
             statsborgerskap: [{ landkode: 'NOR' }],
             adresse: {
                 adressenavn: 'Solveien',
